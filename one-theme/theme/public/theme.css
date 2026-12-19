@@ -140,7 +140,7 @@ body .stat-value { color: var(--ink) !important; font-weight: 500 !important; le
 body .stat-label { color: var(--ink-3) !important; }
 /* 卡片里彩色浅底图标块（bg-blue-100 等） */
 body :is(.card, .stat-card) :is([class*="bg-blue-1"], [class*="bg-green-1"], [class*="bg-purple-1"], [class*="bg-orange-1"], [class*="bg-amber-1"], [class*="bg-emerald-1"], [class*="bg-primary-1"], [class*="bg-yellow-1"], [class*="bg-red-1"], [class*="bg-pink-1"], [class*="bg-indigo-1"], [class*="bg-cyan-1"], [class*="bg-teal-1"], [class*="bg-violet-1"], [class*="bg-rose-1"], [class*="bg-sky-1"], [class*="bg-lime-1"], [class*="bg-fuchsia-1"]):is([class*="rounded-lg"], [class*="rounded-xl"]):is([class~="p-2"], [class~="p-3"], [class~="h-10"], [class~="h-12"]) {
-  background: var(--soft) !important; border: 1px solid var(--line); }
+  background: var(--soft) !important; box-shadow: inset 0 0 0 1px var(--line); } /* inset 描边不占布局，保持与上游同宽 */
 
 /* ---------- 按钮 ---------- */
 body .btn { border-radius: 999px !important; font-weight: 550 !important; box-shadow: none !important; transition: background-color .15s, border-color .15s, color .15s, opacity .15s; }

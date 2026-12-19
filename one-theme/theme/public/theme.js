@@ -60,9 +60,11 @@
         var value = card.querySelector('p.text-xl.font-bold, p[class~="text-xl"][class~="font-bold"]');
         if (value) {
           value.setAttribute("data-ot-primary", "true");
-          var amountLength = (value.textContent || "").replace(/\s+/g, "").length;
-          // Keep the normal 9-character balance large; shrink only genuinely long values.
+          /* 只按主金额判断长度：余额看 <p> 本身，今日消费只看第一个 span（不含“/ 标准价”副金额）。 */
+          var mainAmount = value.firstElementChild && value.firstElementChild.tagName === "SPAN" ? value.firstElementChild : value;
+          var amountLength = (mainAmount.textContent || "").replace(/\s+/g, "").length;
           if (amountLength > 9) value.setAttribute("data-ot-long", "true");
+          else value.removeAttribute("data-ot-long");
         }
       }
       replaceSelector('#app .card');
@@ -91,5 +93,6 @@
   }
   scheduleMoney();
   // nginx 注入发生在 body/#app 之前，documentElement 始终存在。
-  new MutationObserver(scheduleMoney).observe(document.documentElement, { childList: true, subtree: true });
+  /* characterData：Vue 更新金额时只改文字节点，需要重新判断符号和长金额标记；处理是幂等的，不会循环。 */
+  new MutationObserver(scheduleMoney).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();

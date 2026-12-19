@@ -58,7 +58,11 @@
         var primary = /余额|balance/i.test(cardText) || /今日\s*(消费|费用)|today\s*(cost|spend)/i.test(cardText);
         if (!primary) continue;
         var value = card.querySelector('p.text-xl.font-bold, p[class~="text-xl"][class~="font-bold"]');
-        if (value) value.setAttribute("data-ot-primary", "true");
+        if (value) {
+          value.setAttribute("data-ot-primary", "true");
+          var amountLength = (value.textContent || "").replace(/\s+/g, "").length;
+          if (amountLength > 9) value.setAttribute("data-ot-long", "true");
+        }
       }
       replaceSelector('#app .card');
     }

@@ -38,7 +38,7 @@
 ```powershell
 $dist = (Resolve-Path backend/internal/web/dist).Path
 $theme = (Resolve-Path one-theme/theme/public).Path
-$shots = 'C:\Users\Administrator\AppData\Local\Temp\sub2api-theme-round6-shots'
+$shots = Join-Path $env:TEMP 'one-theme-shots'
 $servers = @()
 $servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4780','themed',"$env:TEMP\\one-theme-themed.log") -PassThru
 $servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4781','plain',"$env:TEMP\\one-theme-plain.log") -PassThru

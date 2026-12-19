@@ -31,7 +31,15 @@
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
-      if (/^\s*\$/.test(node.nodeValue || "")) node.nodeValue = node.nodeValue.replace(/^\s*\$/, function (m) { return m.replace("$", "¥"); });
+      var parent = node.parentElement;
+      if (!parent || parent.closest('pre, code, .markdown-body, [class*="prose"]')) continue;
+      var row = parent.closest('tr, [role="row"], .order-row, .payment-method, .plan-card, [data-currency], [data-plan-currency]');
+      var rowText = row ? (row.textContent || "") : "";
+      var rowCurrency = /\b(?:USD|US\s*DOLLAR|美元)\b/i.test(rowText);
+      if (rowCurrency) continue;
+      if (/(^|[\s\/(])\$(?=\s*[\d.,])/g.test(node.nodeValue || "")) {
+        node.nodeValue = node.nodeValue.replace(/(^|[\s\/(])\$(?=\s*[\d.,])/g, function (_, prefix) { return prefix + "¥"; });
+      }
     }
   }
   function replaceSelector(selector) {
@@ -49,6 +57,7 @@
     if (/\/orders(?:\/|$)/.test(location.pathname)) replaceSelector('#app .table-container, #app .table-wrapper, #app .card');
     /* 用量页：UsageStatsCards 和用量表。 */
     if (/\/usage(?:\/|$)/.test(location.pathname)) replaceSelector('#app .card');
+    if (location.pathname.indexOf("/profile") === 0) replaceSelector('#app .card');
     if (location.pathname.indexOf("/purchase") === 0) {
       var inputs = document.querySelectorAll('input[inputmode="decimal"]');
       for (var j = 0; j < inputs.length; j++) {

@@ -147,7 +147,7 @@ body .btn { border-radius: 999px !important; font-weight: 550 !important; box-sh
 body :is(.btn-primary, .btn-primary:hover, .btn-primary:focus):not(#ot) {
   background: var(--grad) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; }
 body .btn-primary:not(#ot):hover { background: var(--accent-h) !important; }
-body .btn-primary:not(#ot):disabled { opacity: 1; background: var(--line-2) !important; color: var(--surface) !important; }
+body .btn-primary:not(#ot):disabled { background: var(--line-2) !important; color: var(--surface) !important; }
 body .btn-secondary:not(#ot) { background: var(--surface) !important; color: var(--ink) !important; border: 1px solid var(--line-2) !important; }
 body .btn-secondary:not(#ot):hover { border-color: var(--ink) !important; }
 body .btn-ghost:not(#ot) { background: transparent !important; color: var(--ink-2) !important; }
@@ -287,9 +287,12 @@ body :is(.card, .card-glass, .glass):has(.fixed.inset-0):not(#ot):not(#ot2) .fix
 body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(.switch):not([role="switch"]):not(#ot) { background: var(--btn-glass) !important; color: #fff !important; border: 0 !important; box-shadow: var(--btn-shadow) !important; text-shadow: 0 1px 1px rgba(40,10,90,.25); }
 body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(.switch):not([role="switch"]):not(#ot):hover { background: var(--btn-glass-h) !important; }
 body .sidebar-link-active::after, body .navigation-progress-bar { background: var(--logo-grad) !important; }
-body .btn-primary:not(#ot):disabled, body :is(.btn-alipay, .btn-wxpay, .btn-stripe, .btn-airwallex):not(#ot):disabled { background: var(--disabled-bg) !important; color: var(--disabled-fg) !important; box-shadow: none !important; text-shadow: none !important; }
+body .btn-primary:disabled:not(#ot):not(#ot2), body :is(.btn-primary, button[class*="bg-primary-500"], button[class*="bg-primary-600"]):disabled:not(.switch):not([role="switch"]):not(#ot):not(#ot2), body :is(.btn-alipay, .btn-wxpay, .btn-stripe, .btn-airwallex):disabled:not(#ot):not(#ot2) { opacity: .58 !important; background: var(--disabled-bg) !important; background-image: none !important; color: var(--disabled-fg) !important; box-shadow: none !important; text-shadow: none !important; cursor: not-allowed !important; }
 /* Dashboard and usage cards use structure, then exclude nodes containing icons or labels. */
-body .card p:is([class~="text-xl"], [class~="text-2xl"], [class~="text-3xl"]):is([class~="font-bold"], [class~="font-semibold"]):not(:has(*)):not(#ot) { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; width: auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body .card p:is([class~="text-xl"], [class~="text-2xl"], [class~="text-3xl"]):is([class~="font-bold"], [class~="font-semibold"]):not(:has(*)):not(#ot) { background: none !important; -webkit-text-fill-color: var(--ink) !important; color: var(--ink) !important; width: auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body .grid.grid-cols-2 > .card:nth-child(1) p.text-xl.font-bold { font-size: 1.875rem !important; line-height: 2.25rem !important; background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
+body .grid.grid-cols-2 > .card:nth-child(4) p.text-xl.font-bold { font-size: 1.875rem !important; line-height: 2.25rem !important; }
+body .grid.grid-cols-2 > .card:nth-child(4) p.text-xl.font-bold > span:first-child { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 body .card .stat-value:not(#ot) { width: auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* semantic colors remain readable in cards */
 body :is(.text-green-500, .text-green-600, .text-green-700, .text-emerald-500, .text-emerald-600, .text-emerald-700) { color: var(--ok) !important; }
@@ -308,4 +311,8 @@ body .btn-warning:not(#ot) { border-color: var(--warn-line) !important; }
 :root.dark body [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"], :root.dark body .tabs .tab-active { background: var(--active) !important; color: var(--ink) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 1px 3px rgba(0,0,0,.25) !important; }
 body :is(.tabs, [class~="rounded-xl"][class~="bg-gray-100"]) { background: var(--soft) !important; }
 body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"]) { background: var(--surface) !important; color: var(--ink) !important; }
+:root.dark body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"]) { background: var(--active) !important; color: var(--ink) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 3px rgba(0,0,0,.35) !important; }
+:root.dark body .badge-danger, :root.dark body .badge-warning, :root.dark body .badge-gray { background: color-mix(in srgb, var(--danger) 18%, var(--surface)) !important; }
+:root.dark body .badge-warning { background: color-mix(in srgb, var(--warn) 18%, var(--surface)) !important; }
+:root.dark body .badge-success { background: color-mix(in srgb, var(--ok) 18%, var(--surface)) !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; } }

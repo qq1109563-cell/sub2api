@@ -35,7 +35,7 @@
       if (!parent || parent.closest('pre, code, .markdown-body, [class*="prose"]')) continue;
       var row = parent.closest('tr, [role="row"], .order-row, .payment-method, .plan-card, [data-currency], [data-plan-currency]');
       var rowText = row ? (row.textContent || "") : "";
-      var rowCurrency = /\b(?:USD|US\s*DOLLAR|美元)\b/i.test(rowText);
+      var rowCurrency = /\b(?:USD|US\s*DOLLAR|美元|stripe)\b/i.test(rowText);
       if (rowCurrency) continue;
       if (/(^|[\s\/(])\$(?=\s*[\d.,])/g.test(node.nodeValue || "")) {
         node.nodeValue = node.nodeValue.replace(/(^|[\s\/(])\$(?=\s*[\d.,])/g, function (_, prefix) { return prefix + "¥"; });

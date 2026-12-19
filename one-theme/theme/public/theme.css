@@ -295,6 +295,7 @@ body [data-ot-primary]:not(#ot):not(#ot2) { font-size: 20px !important; line-hei
 body [data-ot-primary]:not(#ot):not(#ot2):not(:has(*)) { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 body [data-ot-primary]:not(#ot):not(#ot2) > span:first-child { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 body [data-ot-primary]:not(#ot):not(#ot2) > span:not(:first-child) { display: block !important; font-size: .875rem !important; line-height: 1.25rem !important; white-space: nowrap !important; }
+/* Long primary amounts use the 22px safety size at the existing desktop breakpoint. */
 @media (min-width: 1280px) {
   body [data-ot-primary]:not(#ot):not(#ot2), body [data-ot-primary]:not(#ot):not(#ot2) > span:first-child { font-size: 1.875rem !important; line-height: 2.25rem !important; white-space: nowrap !important; }
   body [data-ot-primary][data-ot-long]:not(#ot):not(#ot2), body [data-ot-primary][data-ot-long]:not(#ot):not(#ot2) > span:first-child { font-size: 1.375rem !important; line-height: 2rem !important; }

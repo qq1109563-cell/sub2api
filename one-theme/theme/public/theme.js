@@ -61,6 +61,7 @@
         if (value) {
           value.setAttribute("data-ot-primary", "true");
           var amountLength = (value.textContent || "").replace(/\s+/g, "").length;
+          // Keep the normal 9-character balance large; shrink only genuinely long values.
           if (amountLength > 9) value.setAttribute("data-ot-long", "true");
         }
       }

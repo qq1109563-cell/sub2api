@@ -26,29 +26,29 @@
     }
   }).observe(root, { attributes: true, attributeFilter: ["class"] });
 
-  /* 金额覆盖只处理明确的金额语义节点，避免扫描整页文本。 */
-  var moneySelector = '[data-currency], [data-money], [data-amount], [class~="money"], [class~="amount"], [class~="balance"], [class~="cost"], [class~="price"], [class~="text-green-600"], [class~="text-primary-600"]';
-  function currencyOf(el) {
-    var owner = el.closest ? el.closest('[data-currency], [data-money]') : null;
-    var value = owner && (owner.getAttribute("data-currency") || owner.getAttribute("data-money"));
-    return value ? value.toUpperCase() : "CNY";
-  }
+  /* 金额覆盖只处理真实页面结构，避免扫描整页文本。 */
   function replacePrefix(el) {
-    if (currencyOf(el) !== "CNY" && currencyOf(el) !== "RMB") return;
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
       if (/^\s*\$/.test(node.nodeValue || "")) node.nodeValue = node.nodeValue.replace(/^\s*\$/, function (m) { return m.replace("$", "¥"); });
     }
   }
-  function fixMoney() {
-    var nodes = document.querySelectorAll(moneySelector);
+  function replaceSelector(selector) {
+    var nodes = document.querySelectorAll(selector);
     for (var i = 0; i < nodes.length; i++) replacePrefix(nodes[i]);
-    /* 充值、订单、用量页面的旧版金额没有语义属性，限制在卡片文字节点内。 */
-    if (/\/(purchase|orders|usage)(?:\/|$)/.test(location.pathname)) {
-      var cards = document.querySelectorAll("#app .card");
-      for (var c = 0; c < cards.length; c++) replacePrefix(cards[c]);
-    }
+  }
+  function fixMoney() {
+    /* 顶栏余额：桌面余额按钮与移动端下拉余额。 */
+    replaceSelector('header .group.relative, header .dropdown');
+    /* UserDashboardStats：余额卡和今日消费卡的叶子金额节点。 */
+    if (location.pathname === "/dashboard") replaceSelector('#app .card');
+    /* 充值页：AmountInput 前缀以及充值摘要/套餐限额。 */
+    if (location.pathname.indexOf("/purchase") === 0) replaceSelector('#app .card');
+    /* 订单页：OrderTable 与退款确认卡。 */
+    if (/\/orders(?:\/|$)/.test(location.pathname)) replaceSelector('#app .table-container, #app .table-wrapper, #app .card');
+    /* 用量页：UsageStatsCards 和用量表。 */
+    if (/\/usage(?:\/|$)/.test(location.pathname)) replaceSelector('#app .card');
     if (location.pathname.indexOf("/purchase") === 0) {
       var inputs = document.querySelectorAll('input[inputmode="decimal"]');
       for (var j = 0; j < inputs.length; j++) {
@@ -65,6 +65,6 @@
     else window.setTimeout(function () { queued = false; fixMoney(); }, 0);
   }
   scheduleMoney();
-  var app = document.getElementById("app") || document.body;
-  new MutationObserver(scheduleMoney).observe(app, { childList: true, subtree: true });
+  // nginx 注入发生在 body/#app 之前，documentElement 始终存在。
+  new MutationObserver(scheduleMoney).observe(document.documentElement, { childList: true, subtree: true });
 })();

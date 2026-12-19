@@ -298,7 +298,7 @@ def main():
     chunk_css = sorted(set(chunk_css) - set(main_css))
     sig = hashlib.sha256(json.dumps([main_css, chunk_css]).encode()).hexdigest()[:16]
     sig_path = OUT + ".sig"
-    if not FORCE and os.path.exists(OUT) and os.path.exists(sig_path) and open(sig_path).read().strip() == sig:
+    if not FORCE and os.path.exists(OUT) and os.path.exists(sig_path) and open(sig_path, encoding="utf-8").read().strip() == sig:
         print("unchanged", sig)
         return
     parts = ["/* one-theme palette — generated from %d main + %d chunk css, sig %s */" % (len(main_css), len(chunk_css), sig)]
@@ -312,10 +312,10 @@ def main():
             parts.extend(rules)
         stats.append((path.rsplit("/", 1)[-1], len(rules)))
     tmp = OUT + ".tmp"
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(parts) + "\n")
     os.replace(tmp, OUT)
-    with open(sig_path, "w") as f:
+    with open(sig_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(sig + "\n")
     total = sum(s[1] for s in stats)
     print("generated", OUT, "rules=%d" % total, "size=%dKB" % (os.path.getsize(OUT) // 1024), "sig", sig)

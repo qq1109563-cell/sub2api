@@ -19,6 +19,8 @@
 - [ ] 低端或窄屏设备：毛玻璃已降级为纯色面板，按钮能点，表格可横向滚动。
 - [ ] 设置、渠道、风控、账号编辑页：弹窗不被卡片裁剪，输入框焦点环清晰。
 
+金额符号回归位置（主题 JS 白名单）：顶栏 `header .group.relative` 余额按钮和下拉余额；`/dashboard` 的 `#app .card` 余额卡、今日消费卡；`/purchase` 的 `#app .card`（含 AmountInput 前缀和充值摘要）；`/orders` 的 `#app .table-container`、`.table-wrapper` 和订单卡；`/usage` 的 `#app .card`（含 UsageStatsCards 和用量表）。新增金额组件请先放入对应结构，再扩展白名单。
+
 ## 截图留档
 
 建议保存到 `C:\Users\Administrator\AppData\Local\Temp\sub2api-theme-upgrade-screenshots\<日期>\`，命名包含页面和 `light`/`dark`，并保留升级前后同尺寸截图。
@@ -28,3 +30,19 @@
 - 主题通过 nginx 注入，若上游重命名语义类，需要同步选择器。
 - 金额符号只处理带 `data-currency`、`data-money`、`data-amount` 或明确金额类名的节点；新增金额组件应补语义钩子。
 - `:has()` 用于开关和弹窗祖先识别；旧浏览器会退化为基础样式，应在支持的浏览器中验收。
+
+## 真实浏览器回归命令
+
+升级后用本地构建目录执行三套回归截图（新主题、无主题、上一版主题）：
+
+```powershell
+$dist = (Resolve-Path backend/internal/web/dist).Path
+$shots = 'C:\Users\Administrator\AppData\Local\Temp\sub2api-theme-round2-shots'
+node one-theme/scripts/review-server.mjs $dist (Resolve-Path one-theme/theme/public).Path 4780 themed.log
+node one-theme/scripts/review-server.mjs $dist (Resolve-Path one-theme/theme/public).Path 4781 plain.log plain
+node one-theme/scripts/review-server.mjs $dist (Resolve-Path one-theme/theme/public).Path 4782 orig.log orig
+$env:VARIANTS='[["themed",4780],["plain",4781],["orig",4782]]'
+node one-theme/scripts/review-shoot.cjs
+```
+
+截图完成后关闭三个本地服务，并检查 `probe.json`：2FA fixed overlay 应为 `[1440,900]`，`errors` 为空，充值页/仪表盘/顶栏的 `$` 应为 0，仪表盘渐变数字应包含 logo gradient。

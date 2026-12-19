@@ -32,7 +32,8 @@ const user = { id: 1, username: 'demo', email: 'demo@example.test', role: 'admin
         }
       }
       const ranges = primary.map(el => {
-        const range = document.createRange(); range.selectNodeContents(el)
+        const target = el.querySelector('span:first-child') || el
+        const range = document.createRange(); range.selectNodeContents(target)
         const rects = [...range.getClientRects()]; const last = rects[rects.length - 1]
         const card = el.closest('.card'); const cr = card.getBoundingClientRect(); const cs = getComputedStyle(card)
         return { text: el.textContent.trim(), lines: rects.length, fontSize: getComputedStyle(el).fontSize, right: last?.right ?? null, innerRight: cr.right - parseFloat(cs.paddingRight || 0), truncated: getComputedStyle(el).textOverflow === 'ellipsis' || el.scrollWidth > el.clientWidth, long: el.hasAttribute('data-ot-long') }

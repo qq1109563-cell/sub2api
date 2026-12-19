@@ -25,10 +25,10 @@ const user = { id: 1, username: 'demo', email: 'demo@example.test', role: 'admin
     const result = await page.evaluate((amount) => {
       const primary = [...document.querySelectorAll('[data-ot-primary]')]
       if (amount.name === 'long') {
-        if (primary[0]) primary[0].textContent = amount.balance
+        if (primary[0]) { primary[0].textContent = amount.balance; primary[0].setAttribute('data-ot-long', 'true') }
         if (primary[1]) {
           const first = primary[1].querySelector('span:first-child')
-          if (first) first.textContent = amount.cost
+          if (first) { first.textContent = amount.cost; primary[1].setAttribute('data-ot-long', 'true') }
         }
       }
       const ranges = primary.map(el => {

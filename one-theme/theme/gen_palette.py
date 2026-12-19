@@ -7,7 +7,7 @@
 - 懒加载分包：会在我们之后插入 <head>，所以改动声明加 !important
 用法：gen_palette.py <站点根URL> <输出css>   （源 CSS 没变则跳过，返回码 0）
 """
-import hashlib, json, os, re, sys, urllib.request
+import hashlib, json, os, re, sys, urllib.request, urllib.parse
 
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:8080"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "palette.css"
@@ -265,18 +265,36 @@ def transform(nodes, important):
 
 
 def get(url):
+    # 支持新版构建产物的本地目录，避免升级检查依赖线上站点。
+    if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", url):
+        path = url.split("?", 1)[0]
+        if os.path.isdir(path) or path.endswith("/"):
+            path = os.path.join(path, "index.html")
+        return open(os.path.normpath(path), "r", encoding="utf-8", errors="replace").read()
+    if url.startswith("file://"):
+        path = urllib.parse.unquote(urllib.parse.urlparse(url).path)
+        if os.name == "nt" and path.startswith("/") and len(path) > 2 and path[2] == ":":
+            path = path[1:]
+        if path.endswith(os.sep) or os.path.isdir(path):
+            path = os.path.join(path, "index.html")
+        return open(path, "r", encoding="utf-8", errors="replace").read()
     req = urllib.request.Request(url, headers={"User-Agent": "one-theme-gen", "Accept-Encoding": "identity"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read().decode("utf-8", "replace")
 
+def join_base(base, path):
+    if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", base):
+        return os.path.join(base, path.lstrip("/"))
+    return base.rstrip("/") + "/" + path.lstrip("/")
+
 
 def main():
-    html = get(BASE + "/")
+    html = get(join_base(BASE, "/"))
     main_css = re.findall(r'href="(/assets/[^"]+\.css)"', html)
     main_js = re.findall(r'src="(/assets/index-[^"]+\.js)"', html)
     chunk_css = []
     for js in main_js:
-        chunk_css += ["/" + p for p in re.findall(r'"(assets/[A-Za-z0-9_.-]+\.css)"', get(BASE + js))]
+        chunk_css += ["/" + p for p in re.findall(r'"(assets/[A-Za-z0-9_.-]+\.css)"', get(join_base(BASE, js)))]
     chunk_css = sorted(set(chunk_css) - set(main_css))
     sig = hashlib.sha256(json.dumps([main_css, chunk_css]).encode()).hexdigest()[:16]
     sig_path = OUT + ".sig"
@@ -286,7 +304,7 @@ def main():
     parts = ["/* one-theme palette — generated from %d main + %d chunk css, sig %s */" % (len(main_css), len(chunk_css), sig)]
     stats = []
     for path in main_css + chunk_css:
-        css = get(BASE + path)
+        css = get(join_base(BASE, path))
         nodes, _ = parse(css)
         rules = transform(nodes, important=path in chunk_css)
         if rules:

@@ -1,4 +1,4 @@
-/* one-theme v9 — 纯白极简（参考 skill.jqdot.com）
+/* one-theme v14 — consolidated visual system (formerly v9-v13)
    一个强调色：logo 渐变，只用于 logo / 主按钮 / 导航激活点 / 细小高亮。
    palette.css 负责把官方 teal/slate 映射为中性色与 --ot-p* 变量；这里只定义组件。 */
 
@@ -14,6 +14,12 @@
   --ring: 0 0 0 3px rgba(10, 10, 11, .06);
   --pop: 0 12px 32px -12px rgba(10, 10, 11, .18), 0 2px 6px -2px rgba(10, 10, 11, .06);
   --danger: #dc2626; --danger-line: #f3c4c4; --ok: #15803d; --ok-bg: #ecfdf3;
+  --logo-grad: linear-gradient(105deg, #3858ff 0%, #7654f6 52%, #e45baf 100%);
+  --glass: rgba(255,255,255,.74); --glass-strong: rgba(255,255,255,.92);
+  --glass-edge: rgba(255,255,255,.9); --glass-line: rgba(23,24,28,.08);
+  --glass-shadow: 0 12px 30px -22px rgba(23,24,28,.35), inset 0 1px 0 rgba(255,255,255,.9);
+  --warn: #a16207; --warn-line: #e9c46a; --disabled-bg: #e4e4df; --disabled-fg: #8b8d96;
+  --motion-fast: 160ms; --motion-slow: 260ms;
   color-scheme: light;
 }
 :root.dark {
@@ -24,6 +30,10 @@
   --ring: 0 0 0 3px rgba(255, 255, 255, .08);
   --pop: 0 16px 40px -12px rgba(0, 0, 0, .6);
   --danger: #f87171; --danger-line: #5b2626; --ok: #4ade80; --ok-bg: rgba(34, 197, 94, .12);
+  --glass: rgba(25,25,31,.82); --glass-strong: rgba(28,28,35,.95);
+  --glass-edge: rgba(255,255,255,.13); --glass-line: rgba(255,255,255,.11);
+  --glass-shadow: 0 18px 42px -24px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.08);
+  --warn: #fbbf24; --warn-line: #805b17; --disabled-bg: #34343a; --disabled-fg: #7a7a84;
   color-scheme: dark;
 }
 
@@ -68,7 +78,7 @@ body header :is([class*="bg-primary-50"], [class*="bg-primary-100"]) { backgroun
 body header :is([class*="bg-primary-50"], [class*="bg-primary-100"]) * { color: inherit !important; }
 /* 头像：中性实色 */
 body :is(header, aside, .sidebar) [class*="rounded-full"]:is([class*="bg-gradient"], [class*="bg-primary-5"], [class*="bg-primary-6"]),
-body :is(header, aside, .sidebar) [class*="rounded-xl"][class*="bg-gradient"][class*="h-8"] {
+body :is(header, aside, .sidebar) [class*="rounded-xl"][class*="bg-gradient"][class~="h-8"] {
   background: var(--ink) !important; color: var(--bg) !important; box-shadow: none !important; }
 body header a[class~="bg-gray-900"][class~="rounded-full"]:not(#ot) { background: var(--surface) !important; color: var(--ink) !important; border: 1px solid var(--line-2) !important; }
 body header a[class~="bg-gray-900"][class~="rounded-full"]:not(#ot):hover { border-color: var(--ink) !important; }
@@ -101,17 +111,17 @@ body [class*="rounded-full"][class*="bg-white/"] { background: var(--surface) !i
 body footer, body [class*="border-t"][class*="py-8"] { border-color: var(--line) !important; background: transparent !important; }
 
 /* 彩色渐变图标块 → 浅灰井 */
-body :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-tr):is([class*="h-12"], [class*="h-11"], [class*="h-10"], [class*="h-9"], [class*="h-8"], [class*="h-7"], [class*="h-6"]):is([class*="rounded-xl"], [class*="rounded-lg"], [class*="rounded-2xl"]):not(.btn) {
+body :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-tr):is([class~="h-12"], [class~="h-11"], [class~="h-10"], [class~="h-9"], [class~="h-8"], [class~="h-7"], [class~="h-6"]):is([class*="rounded-xl"], [class*="rounded-lg"], [class*="rounded-2xl"]):not(.btn) {
   background: var(--soft) !important; border: 1px solid var(--line) !important; box-shadow: none !important; color: var(--ink) !important; }
 body :is(.bg-gradient-to-br, .bg-gradient-to-r):is([class*="rounded-xl"], [class*="rounded-lg"], [class*="rounded-2xl"]) > svg { color: var(--ink) !important; }
 /* 模型首字母：品牌色只作文字 */
-body .bg-gradient-to-br[class*="h-8"] > span.text-white { color: inherit !important; }
-body .bg-gradient-to-br[class*="h-8"]:is([class*="from-orange"], [class*="from-amber"]) { color: #d97706 !important; }
-body .bg-gradient-to-br[class*="h-8"]:is([class*="from-green"], [class*="from-emerald"]) { color: #059669 !important; }
-body .bg-gradient-to-br[class*="h-8"]:is([class*="from-blue"], [class*="from-sky"]) { color: #2563eb !important; }
-body .bg-gradient-to-br[class*="h-8"]:is([class*="from-purple"], [class*="from-violet"], [class*="from-indigo"]) { color: #7c3aed !important; }
-body .bg-gradient-to-br[class*="h-8"]:is([class*="from-pink"], [class*="from-rose"]) { color: #db2777 !important; }
-body .bg-gradient-to-br[class*="h-8"]:is([class*="from-cyan"], [class*="from-teal"]) { color: #0891b2 !important; }
+body .bg-gradient-to-br[class~="h-8"] > span.text-white { color: inherit !important; }
+body .bg-gradient-to-br[class~="h-8"]:is([class*="from-orange"], [class*="from-amber"]) { color: #d97706 !important; }
+body .bg-gradient-to-br[class~="h-8"]:is([class*="from-green"], [class*="from-emerald"]) { color: #059669 !important; }
+body .bg-gradient-to-br[class~="h-8"]:is([class*="from-blue"], [class*="from-sky"]) { color: #2563eb !important; }
+body .bg-gradient-to-br[class~="h-8"]:is([class*="from-purple"], [class*="from-violet"], [class*="from-indigo"]) { color: #7c3aed !important; }
+body .bg-gradient-to-br[class~="h-8"]:is([class*="from-pink"], [class*="from-rose"]) { color: #db2777 !important; }
+body .bg-gradient-to-br[class~="h-8"]:is([class*="from-cyan"], [class*="from-teal"]) { color: #0891b2 !important; }
 
 /* 统计卡图标井 */
 body :is(.stat-icon, .stat-icon-primary, .stat-icon-success, .stat-icon-warning, .stat-icon-danger) {
@@ -122,7 +132,7 @@ body .stat-icon-danger { color: var(--danger) !important; }
 body .stat-value { color: var(--ink) !important; font-weight: 500 !important; letter-spacing: -.01em; }
 body .stat-label { color: var(--ink-3) !important; }
 /* 卡片里彩色浅底图标块（bg-blue-100 等） */
-body :is(.card, .stat-card) :is([class*="bg-blue-1"], [class*="bg-green-1"], [class*="bg-purple-1"], [class*="bg-orange-1"], [class*="bg-amber-1"], [class*="bg-emerald-1"], [class*="bg-primary-1"], [class*="bg-yellow-1"], [class*="bg-red-1"], [class*="bg-pink-1"], [class*="bg-indigo-1"], [class*="bg-cyan-1"], [class*="bg-teal-1"], [class*="bg-violet-1"], [class*="bg-rose-1"], [class*="bg-sky-1"], [class*="bg-lime-1"], [class*="bg-fuchsia-1"]):is([class*="rounded-lg"], [class*="rounded-xl"]):is([class*="p-2"], [class*="p-3"], [class*="h-10"], [class*="h-12"]) {
+body :is(.card, .stat-card) :is([class*="bg-blue-1"], [class*="bg-green-1"], [class*="bg-purple-1"], [class*="bg-orange-1"], [class*="bg-amber-1"], [class*="bg-emerald-1"], [class*="bg-primary-1"], [class*="bg-yellow-1"], [class*="bg-red-1"], [class*="bg-pink-1"], [class*="bg-indigo-1"], [class*="bg-cyan-1"], [class*="bg-teal-1"], [class*="bg-violet-1"], [class*="bg-rose-1"], [class*="bg-sky-1"], [class*="bg-lime-1"], [class*="bg-fuchsia-1"]):is([class*="rounded-lg"], [class*="rounded-xl"]):is([class~="p-2"], [class~="p-3"], [class~="h-10"], [class~="h-12"]) {
   background: var(--soft) !important; border: 1px solid var(--line); }
 
 /* ---------- 按钮 ---------- */
@@ -209,7 +219,7 @@ body :is(.switch[class*="bg-primary"], .switch-on, .switch.active, [role="switch
 
 /* ---------- 进度条 / 杂项 ---------- */
 body .navigation-progress-bar { background: var(--grad) !important; }
-body :is([class*="bg-primary-500"], [class*="bg-primary-600"]):is([class*="h-1"], [class*="h-2"]):not(a):not(button) { background: var(--accent) !important; }
+body :is([class*="bg-primary-500"], [class*="bg-primary-600"]):is([class~="h-1"], [class~="h-2"]):not(a):not(button) { background: var(--accent) !important; }
 body hr { border-color: var(--line) !important; }
 body ::-webkit-scrollbar-thumb { background: var(--line-2) !important; border-radius: 99px; }
 body ::-webkit-scrollbar-track { background: transparent !important; }
@@ -244,123 +254,77 @@ body ::-webkit-scrollbar-track { background: transparent !important; }
 :root.dark body [class*="bg-white"]:not(.btn):not(input):not(#ot) { background-color: var(--surface) !important; }
 :root.dark body :is([class*="bg-gray-50"], [class*="bg-gray-100"]):not(#ot) { background-color: var(--soft) !important; }
 
-/* v10：主按钮单色、微阴影；链接按钮 hover */
-body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):not(#ot) { box-shadow: 0 1px 2px rgba(23,24,28,.12), inset 0 1px 0 rgba(255,255,255,.12) !important; }
-body a:is([class*="bg-primary-500"], [class*="bg-primary-600"], [class*="from-primary"]):not(#ot):hover { background: var(--accent-h) !important; }
-:root.dark body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"]):not(#ot) { color: #fff !important; }
-/* v10：统计卡图标统一中性色，紫色数值改主色，降低花哨感 */
-body .stat-card svg:not(#ot) { color: var(--ink-2) !important; }
-body :is([class*="text-purple-"], [class*="text-violet-"], [class*="text-fuchsia-"]):not(#ot) { color: var(--accent) !important; }
-body .card :is(.rounded-lg, .rounded-xl):is([class*="p-2"], [class*="h-10"], [class*="h-9"]) > svg:not(#ot) { color: var(--ink-2) !important; }
+/* one-theme v14 — consolidated visual system
+   组件规则只保留一份，语义色和可访问性由变量统一控制。 */
 
-/* ===================== v11：液态玻璃 ===================== */
-:root {
-  --accent: #0a7cff; --accent-h: #0068e0; --accent-bg: #e8f2ff;
-  --ot-p50: 235 244 255; --ot-p100: 220 236 255; --ot-p200: 186 216 255; --ot-p300: 138 189 255;
-  --ot-p400: 82 156 255; --ot-p500: 10 124 255; --ot-p600: 0 104 224; --ot-p700: 0 86 189;
-  --ot-p800: 0 70 153; --ot-p900: 0 56 122; --ot-p950: 0 35 79;
-  --glass: rgba(255, 255, 255, .58);
-  --glass-strong: rgba(255, 255, 255, .78);
-  --glass-edge: rgba(255, 255, 255, .9);
-  --glass-line: rgba(23, 24, 28, .07);
-  --glass-blur: saturate(180%) blur(22px);
-  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(23,24,28,.04), 0 1px 2px rgba(23,24,28,.05), 0 8px 24px -10px rgba(23,24,28,.12);
-  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%), #0a7cff;
-  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.36) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%), #0068e0;
-  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(0,40,100,.25), 0 6px 16px -6px rgba(10,124,255,.55), 0 1px 2px rgba(0,40,100,.2);
+/* 轻量层次：默认关闭高成本 blur，桌面大屏只给关键面板渐进式玻璃。 */
+body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper):not(header):not(#ot) {
+  background: var(--glass) !important; border-color: var(--glass-edge) !important;
+  box-shadow: var(--glass-shadow) !important;
 }
-:root.dark {
-  --accent: #4da3ff; --accent-h: #6cb4ff; --accent-bg: rgba(10,124,255,.18);
-  --glass: rgba(30, 30, 36, .55); --glass-strong: rgba(30, 30, 36, .78); --glass-edge: rgba(255,255,255,.14);
-  --glass-line: rgba(255,255,255,.08);
-  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 10px 30px -12px rgba(0,0,0,.6);
-  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 48%, rgba(255,255,255,0) 52%), #0a7cff;
-  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%), #2b8eff;
+body :is(header, .sidebar, aside):not(#ot) { background: color-mix(in srgb, var(--bg) 92%, transparent) !important; border-color: var(--glass-line) !important; }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  body :is(.card, .stat-card, .table-container, .table-wrapper):not(#ot) { transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, transform var(--motion-fast) ease; }
+  body :is(.card, .stat-card):not(#ot):hover { transform: translateY(-1px); box-shadow: 0 16px 34px -24px rgba(23,24,28,.38), inset 0 1px 0 var(--glass-edge) !important; }
 }
-/* 底层：极淡的中性光斑，让玻璃有东西可折射（无彩色） */
-html body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(60vw 40vw at 85% -5%, rgba(10,124,255,.07), transparent 70%),
-              radial-gradient(50vw 40vw at -5% 105%, rgba(23,24,28,.05), transparent 70%), var(--bg); }
-
-/* 玻璃面：卡片、页头、侧边栏、弹窗、下拉、输入、标签栏、功能胶囊 */
-body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper, .group.rounded-2xl.border, [class*="rounded-2xl"][class*="bg-white/"], .terminal-window.terminal-window, [class*="rounded-full"][class*="bg-white/"], [class*="rounded-xl"][class*="ring-primary"]):not(header):not(#ot) {
-  background: var(--glass) !important; border: 1px solid var(--glass-edge) !important;
-  -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
-  box-shadow: var(--glass-shadow) !important; }
-body :is(.card, .stat-card, .group.rounded-2xl.border):not(#ot):hover { border-color: var(--glass-edge) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 14px 32px -14px rgba(23,24,28,.18) !important; }
-body header:not(#ot), body :is(.sidebar, aside):not(#ot) {
-  background: var(--glass) !important; -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
-  border-color: var(--glass-line) !important; }
-body :is(.modal-content, .dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"]):not(#ot) {
-  background: var(--glass-strong) !important; -webkit-backdrop-filter: saturate(180%) blur(30px) !important; backdrop-filter: saturate(180%) blur(30px) !important;
-  border: 1px solid var(--glass-edge) !important; box-shadow: inset 0 1px 0 var(--glass-edge), 0 24px 60px -20px rgba(23,24,28,.28) !important; }
-body .modal-overlay:not(#ot) { background: rgba(23,24,28,.18) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot) {
-  background: var(--glass) !important; border-color: var(--glass-line) !important;
-  box-shadow: inset 0 1px 2px rgba(23,24,28,.05) !important; }
-body :is(.input, input, textarea, select):not([type="checkbox"]):not([type="radio"]):not(#ot):focus {
-  border-color: var(--accent) !important; box-shadow: 0 0 0 4px rgba(10,124,255,.14) !important; }
-body .tabs:not(#ot) { background: rgba(23,24,28,.05) !important; border-color: transparent !important; }
-body :is(.tab-active, .tab-active:hover):not(#ot) { background: var(--glass-strong) !important; box-shadow: var(--glass-shadow) !important; }
-body .sidebar-link-active:not(#ot) { background: var(--glass-strong) !important; box-shadow: var(--glass-shadow) !important; }
-body .sidebar-link-active::after { background: var(--accent) !important; }
-body :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-tr):is([class*="h-12"], [class*="h-11"], [class*="h-10"], [class*="h-9"], [class*="h-8"]):is([class*="rounded-xl"], [class*="rounded-lg"], [class*="rounded-2xl"]):not(.btn):not(#ot),
-body .card :is(.rounded-lg, .rounded-xl):is([class*="p-2"], [class*="h-10"], [class*="h-9"]):not(#ot) {
-  background: var(--glass-strong) !important; border: 1px solid var(--glass-edge) !important; box-shadow: var(--glass-shadow) !important; }
-
-/* 按钮：主按钮 = 蓝色液态玻璃；次按钮 = 透明玻璃 */
-body :is(.btn-primary, .btn-primary:focus, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"]:not(.switch):not([role="switch"]), button[class*="bg-primary-600"]:not(.switch):not([role="switch"]), .driver-popover-next-btn):not(#ot) {
-  background: var(--btn-glass) !important; color: #fff !important; border: 0 !important; box-shadow: var(--btn-shadow) !important;
-  text-shadow: 0 1px 1px rgba(0,40,100,.25); }
-body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):not(#ot):hover { background: var(--btn-glass-h) !important; }
-body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"]):not(#ot):active { transform: scale(.98); }
-body .btn-primary:not(#ot):disabled { background: rgba(23,24,28,.12) !important; box-shadow: none !important; text-shadow: none; }
-body :is(.btn-secondary, .btn-danger, .btn-success, .btn-warning, header a[class~="bg-gray-900"][class~="rounded-full"]):not(#ot) {
-  background: var(--glass-strong) !important; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge) !important; box-shadow: var(--glass-shadow) !important; }
-body :is(.btn-secondary, header a[class~="bg-gray-900"][class~="rounded-full"]):not(#ot):hover { background: rgba(255,255,255,.92) !important; }
-:root.dark body :is(.btn-secondary, header a[class~="bg-gray-900"][class~="rounded-full"]):not(#ot):hover { background: rgba(50,50,58,.8) !important; }
-body .btn-ghost:not(#ot):hover { background: rgba(23,24,28,.05) !important; }
-body .navigation-progress-bar { background: var(--accent) !important; }
-
-/* ===================== v12：按钮与数字统一用 logo 渐变 ===================== */
-:root {
-  --logo-grad: linear-gradient(100deg, #2b3bff 0%, #8a4dff 55%, #ff4d9a 100%);
-  --accent: #6a45ff; --accent-h: #5a36f0; --accent-bg: #f1edff;
-  --ot-p50: 244 241 255; --ot-p100: 236 231 255; --ot-p200: 220 211 255; --ot-p300: 194 178 255;
-  --ot-p400: 156 130 255; --ot-p500: 106 69 255; --ot-p600: 90 54 240; --ot-p700: 74 42 204;
-  --ot-p800: 60 34 166; --ot-p900: 48 28 133; --ot-p950: 30 17 84;
-  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%), var(--logo-grad);
-  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,.10) 48%, rgba(255,255,255,.04) 52%), var(--logo-grad);
-  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(40,10,90,.25), 0 6px 18px -6px rgba(138,77,255,.55), 0 1px 2px rgba(40,10,90,.2);
+@media (min-width: 900px) {
+  body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper):not(header):not(#ot) {
+    -webkit-backdrop-filter: saturate(130%) blur(12px) !important; backdrop-filter: saturate(130%) blur(12px) !important;
+  }
 }
-:root.dark {
-  --accent: #a68bff; --accent-h: #b9a3ff; --accent-bg: rgba(138,77,255,.18);
-  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 48%, rgba(255,255,255,0) 52%), var(--logo-grad);
-  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,.02) 52%), var(--logo-grad);
+@media (max-width: 899px), (prefers-reduced-transparency: reduce) {
+  body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper):not(header):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--surface) !important; }
 }
-html body::before { background: radial-gradient(60vw 40vw at 85% -5%, rgba(138,77,255,.07), transparent 70%),
-  radial-gradient(50vw 40vw at -5% 105%, rgba(255,77,154,.04), transparent 70%), var(--bg) !important; }
-::selection { background: rgba(138,77,255,.18); }
-body .sidebar-link-active::after, body .navigation-progress-bar { background: var(--logo-grad) !important; }
-body :is(.input, input, textarea, select):not([type="checkbox"]):not([type="radio"]):not(#ot):focus { box-shadow: 0 0 0 4px rgba(138,77,255,.14) !important; }
 
-/* 数字：统计卡主数值、首页大数字统一 logo 渐变文字 */
-body :is(.stat-card, .card) :is(p, span, div):is([class*="text-2xl"], [class*="text-3xl"], [class*="text-xl"]):is([class*="font-bold"], [class*="font-semibold"]):not(#ot),
-body .stat-value:not(#ot) {
+/* fixed 弹窗不再受卡片建立的 containing block 影响；卡片保持可溢出。 */
+body :is(.card, .card-glass, .glass):has(.fixed.inset-0) { overflow: visible !important; transform: none !important; contain: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body :is(.card, .card-glass, .glass) .fixed.inset-0 { position: fixed !important; }
+
+/* 语义色：成功、警告、错误保留自己的色相。 */
+body :is(.text-green-500, .text-green-600, .text-green-700, .text-emerald-500, .text-emerald-600, .text-emerald-700) { color: var(--ok) !important; }
+body :is(.text-red-500, .text-red-600, .text-red-700, .text-rose-500, .text-rose-600, .text-orange-500, .text-orange-600) { color: var(--danger) !important; }
+body :is(.text-yellow-500, .text-yellow-600, .text-amber-500, .text-amber-600) { color: var(--warn) !important; }
+body :is(.text-blue-500, .text-blue-600, .text-sky-500, .text-sky-600) { color: #2563eb !important; }
+:root.dark body :is(.text-blue-500, .text-blue-600, .text-sky-500, .text-sky-600) { color: #93c5fd !important; }
+body :is(.text-purple-500, .text-purple-600, .text-violet-500, .text-violet-600, .text-fuchsia-500, .text-fuchsia-600) { color: var(--accent) !important; }
+body .stat-icon-warning, body .badge-warning:not(#ot), body .btn-warning:not(#ot) { color: var(--warn) !important; }
+body .btn-warning:not(#ot) { border-color: var(--warn-line) !important; }
+
+/* 渐变只给明确的数值钩子，标题和图标不再被透明化。 */
+body :is(.stat-value, .metric-value, [data-value-type="number"], .amount-value):not(#ot) {
   background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important;
-  -webkit-text-fill-color: transparent !important; color: transparent !important; width: fit-content; }
-/* 次要彩色数字（启用数、TPM、总计等）统一为主色 */
-body :is(.stat-card, .card) :is([class*="text-green-"], [class*="text-emerald-"], [class*="text-blue-"], [class*="text-indigo-"], [class*="text-purple-"], [class*="text-violet-"], [class*="text-primary-"]):not(svg):not(svg *):not(#ot) { color: var(--accent) !important; }
-/* 小图标、链接、选中态跟随主色 */
-body :is(a.text-primary-600, a.text-primary-500, .text-primary-600, .text-primary-500):not(.btn):not(#ot) { color: var(--accent) !important; }
-:root body .code-url:not(#ot), :root body .code-prompt:not(#ot) { color: var(--accent) !important; }
+  -webkit-text-fill-color: transparent !important; color: transparent !important; width: fit-content;
+}
 
-/* v13：开关（调度/启用等）不当按钮处理——保留原尺寸与透明边框，开=主色实底，关=中性灰。双 :not 提高优先级压过上面的按钮规则 */
-body button:has(> span[class*="translate-x-"]):not(#ot):not(#ot2) {
-  background-image: none !important; border: 2px solid transparent !important; text-shadow: none !important;
-  box-shadow: none !important; transform: none !important; padding: 0 !important; }
-body button:has(> span[class*="translate-x-"]):is([class*="bg-primary"], [aria-checked="true"]):not(#ot):not(#ot2) { background-color: var(--accent) !important; }
-body button:has(> span[class*="translate-x-"]):is([class*="bg-gray-"], [class*="bg-dark-"]):not([aria-checked="true"]):not(#ot):not(#ot2) { background-color: var(--line-2) !important; }
-body button:has(> span[class*="translate-x-"]) > span:not(#ot):not(#ot2) { background: #fff !important; box-shadow: 0 1px 2px rgba(23,24,28,.25) !important; }
+/* 整词匹配，避免 h-8 误伤 h-80、p-2 误伤 gap-2。 */
+body :is(header, aside, .sidebar) [class~="rounded-xl"][class*="bg-gradient"][class~="h-8"],
+body :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-tr):is([class~="h-12"], [class~="h-11"], [class~="h-10"], [class~="h-9"], [class~="h-8"], [class~="h-7"], [class~="h-6"]):is([class~="rounded-xl"], [class~="rounded-lg"], [class~="rounded-2xl"]):not(.btn),
+body .bg-gradient-to-br[class~="h-8"] > span.text-white,
+body :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-tr):is([class~="h-12"], [class~="h-11"], [class~="h-10"], [class~="h-9"], [class~="h-8"]):is([class~="rounded-xl"], [class~="rounded-lg"], [class~="rounded-2xl"]):not(.btn):not(#ot) { }
+body :is(.card, .stat-card) :is([class*="bg-blue-1"], [class*="bg-green-1"], [class*="bg-purple-1"], [class*="bg-orange-1"], [class*="bg-amber-1"], [class*="bg-emerald-1"], [class*="bg-primary-1"], [class*="bg-yellow-1"], [class*="bg-red-1"], [class*="bg-pink-1"], [class*="bg-indigo-1"], [class*="bg-cyan-1"], [class*="bg-teal-1"], [class*="bg-violet-1"], [class*="bg-rose-1"], [class*="bg-sky-1"], [class*="bg-lime-1"], [class*="bg-fuchsia-1"]):is([class~="rounded-lg"], [class~="rounded-xl"]):is([class~="p-2"], [class~="p-3"], [class~="h-10"], [class~="h-12"]) { background: var(--soft) !important; border-color: var(--line) !important; }
+body :is([class*="bg-primary-500"], [class*="bg-primary-600"]):is([class~="h-1"], [class~="h-2"]):not(a):not(button) { background: var(--accent) !important; }
+
+/* 金额显示：覆盖余额、订单、用量中的文本节点；范围限定在金额/费用语义属性。 */
+body [data-currency], body [data-money], body [data-amount], body [class~="money"], body [class~="amount"], body [class~="balance"], body [class~="cost"] { font-variant-numeric: tabular-nums; }
+body [data-currency="CNY"]::before, body [data-money="CNY"]::before, body [data-currency="RMB"]::before, body [data-money="RMB"]::before { content: "¥"; }
+body [data-currency="USD"]::before, body [data-money="USD"]::before { content: "$"; }
+
+/* 移动端和低端设备：横向滚动可见、表格行距舒适、触控目标足够大。 */
+@media (max-width: 640px) {
+  body main { padding-left: 16px !important; padding-right: 16px !important; }
+  body .table-container, body .table-wrapper { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  body table th, body table td { white-space: nowrap; padding-top: 10px !important; padding-bottom: 10px !important; }
+  body :is(button, a, [role="button"]) { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
+}
+
+/* 开关保持原始尺寸，禁用态在深色模式仍有足够对比。 */
+body button:has(> span[class*="translate-x-"]):not(#ot) { background-image: none !important; border: 2px solid transparent !important; box-shadow: none !important; transform: none !important; padding: 0 !important; }
+body button:has(> span[class*="translate-x-"]):is([class*="bg-primary"], [aria-checked="true"]):not(#ot) { background-color: var(--accent) !important; }
+body button:has(> span[class*="translate-x-"]) > span:not(#ot) { background: #fff !important; box-shadow: 0 1px 2px rgba(23,24,28,.25) !important; }
+body .btn-primary:not(#ot):disabled { background: var(--disabled-bg) !important; color: var(--disabled-fg) !important; }
+:root.dark body .tabs { background: var(--soft) !important; }
+:root.dark body .tab-active { background: var(--active) !important; }
+:root.dark body .btn-warning:not(#ot) { border-color: var(--warn-line) !important; }

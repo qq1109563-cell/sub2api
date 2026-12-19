@@ -38,15 +38,15 @@
 ```powershell
 $dist = (Resolve-Path backend/internal/web/dist).Path
 $theme = (Resolve-Path one-theme/theme/public).Path
-$shots = 'C:\Users\Administrator\AppData\Local\Temp\sub2api-theme-round4-shots'
+$shots = 'C:\Users\Administrator\AppData\Local\Temp\sub2api-theme-round5-shots'
 $servers = @()
-$servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4780','themed','round4-themed.log') -PassThru
-$servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4781','plain','round4-plain.log') -PassThru
+$servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4780','themed',"$env:TEMP\\round5-themed.log") -PassThru
+$servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4781','plain',"$env:TEMP\\round5-plain.log") -PassThru
 $old = Join-Path $env:TEMP 'one-theme-old'
 Remove-Item $old -Recurse -Force -ErrorAction SilentlyContinue
 New-Item $old -ItemType Directory | Out-Null
 git archive 814ce6b76 one-theme/theme/public | tar -x -C $old
-$servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,(Join-Path $old 'one-theme/theme/public'),'4782','orig','round4-orig.log') -PassThru
+$servers += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,(Join-Path $old 'one-theme/theme/public'),'4782','orig',"$env:TEMP\\round5-orig.log") -PassThru
 $env:VARIANTS='[["themed",4780],["plain",4781],["orig",4782]]'
 $env:OUT=$shots
 $env:PLAYWRIGHT_CORE='C:\path\to\playwright-core' # 先安装 playwright-core，或填绝对路径
@@ -56,3 +56,5 @@ $servers | ForEach-Object { Stop-Process -Id $_.Id -Force }
 ```
 
 截图完成后关闭三个本地服务，并检查 `probe.json`：2FA fixed overlay 应为 `[1440,900]`，`errors` 为空，用户侧页面的 `$数字` 应为 0（USD 订单行保留 `$20.00`），`$ curl` 保持原样，仪表盘渐变数字应包含 logo gradient。脚本通过 `PLAYWRIGHT_CORE`、`CHROME_EXE`、`OUT` 环境变量配置运行时依赖和输出目录。
+
+主数字按卡片文案中的“余额 / balance / 今日消费 / today cost”识别；上游改了这些文案后会恢复普通大小，需要重新检查选择器。

@@ -34,8 +34,8 @@
       var parent = node.parentElement;
       if (!parent || parent.closest('pre, code, .markdown-body, [class*="prose"]')) continue;
       var row = parent.closest('tr, [role="row"], .order-row, .payment-method, .plan-card, [data-currency], [data-plan-currency]');
-      var rowText = row ? (row.textContent || "") : "";
-      var rowCurrency = /\b(?:USD|US\s*DOLLAR|美元|stripe)\b/i.test(rowText);
+      var rowText = row ? (row.innerText || row.textContent || "") : "";
+      var rowCurrency = /(?:USD|US\s*DOLLAR|美元|stripe)/i.test(rowText);
       if (rowCurrency) continue;
       if (/(^|[\s\/(])\$(?=\s*[\d.,])/g.test(node.nodeValue || "")) {
         node.nodeValue = node.nodeValue.replace(/(^|[\s\/(])\$(?=\s*[\d.,])/g, function (_, prefix) { return prefix + "¥"; });
@@ -50,7 +50,18 @@
     /* 顶栏余额：桌面余额按钮与移动端下拉余额。 */
     replaceSelector('header .group.relative, header .dropdown');
     /* UserDashboardStats：余额卡和今日消费卡的叶子金额节点。 */
-    if (location.pathname === "/dashboard") replaceSelector('#app .card');
+    if (location.pathname === "/dashboard") {
+      var cards = document.querySelectorAll('#app .card');
+      for (var cardIndex = 0; cardIndex < cards.length; cardIndex++) {
+        var card = cards[cardIndex];
+        var cardText = card.textContent || "";
+        var primary = /余额|balance/i.test(cardText) || /今日\s*(消费|费用)|today\s*(cost|spend)/i.test(cardText);
+        if (!primary) continue;
+        var value = card.querySelector('p.text-xl.font-bold, p[class~="text-xl"][class~="font-bold"]');
+        if (value) value.setAttribute("data-ot-primary", "true");
+      }
+      replaceSelector('#app .card');
+    }
     /* 充值页：AmountInput 前缀以及充值摘要/套餐限额。 */
     if (location.pathname.indexOf("/purchase") === 0) replaceSelector('#app .card');
     /* 订单页：OrderTable 与退款确认卡。 */

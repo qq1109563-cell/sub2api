@@ -290,14 +290,14 @@ body .sidebar-link-active::after, body .navigation-progress-bar { background: va
 body .btn-primary:disabled:not(#ot):not(#ot2), body :is(.btn-primary, button[class*="bg-primary-500"], button[class*="bg-primary-600"]):disabled:not(.switch):not([role="switch"]):not(#ot):not(#ot2), body :is(.btn-alipay, .btn-wxpay, .btn-stripe, .btn-airwallex):disabled:not(#ot):not(#ot2) { opacity: .58 !important; background: var(--disabled-bg) !important; background-image: none !important; color: var(--disabled-fg) !important; box-shadow: none !important; text-shadow: none !important; cursor: not-allowed !important; }
 /* Dashboard and usage cards use structure, then exclude nodes containing icons or labels. */
 body .card p:is([class~="text-xl"], [class~="text-2xl"], [class~="text-3xl"]):is([class~="font-bold"], [class~="font-semibold"]):not(:has(*)):not(#ot) { background: none !important; -webkit-text-fill-color: var(--ink) !important; color: var(--ink) !important; width: auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-body :is(.stat-card, .card):has([data-ot-primary]) { container-type: inline-size; }
-body [data-ot-primary]:not(#ot):not(#ot2) { font-size: 20px !important; line-height: 1.5rem !important; font-variant-numeric: tabular-nums; max-width: 100% !important; overflow: hidden !important; overflow-wrap: anywhere; text-overflow: clip !important; white-space: normal !important; }
-@supports (container-type: inline-size) {
-  body [data-ot-primary]:not(#ot):not(#ot2) { font-size: clamp(1.25rem, 11cqi, 1.875rem) !important; }
-}
+body [data-ot-primary]:not(#ot):not(#ot2) { font-size: 20px !important; line-height: 1.5rem !important; font-variant-numeric: tabular-nums; max-width: 100% !important; }
+
 body [data-ot-primary]:not(#ot):not(#ot2):not(:has(*)) { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 body [data-ot-primary]:not(#ot):not(#ot2) > span:first-child { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 body [data-ot-primary]:not(#ot):not(#ot2) > span:not(:first-child) { display: block !important; font-size: .875rem !important; line-height: 1.25rem !important; white-space: nowrap !important; }
+@media (min-width: 1280px) {
+  body [data-ot-primary]:not(#ot):not(#ot2), body [data-ot-primary]:not(#ot):not(#ot2) > span:first-child { font-size: 1.875rem !important; line-height: 2.25rem !important; white-space: nowrap !important; }
+}
 body .card .stat-value:not(#ot) { width: auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* semantic colors remain readable in cards */
 body :is(.text-green-500, .text-green-600, .text-green-700, .text-emerald-500, .text-emerald-600, .text-emerald-700) { color: var(--ok) !important; }
@@ -322,3 +322,5 @@ body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~=
 :root.dark body .badge-warning:not(#ot):not(#ot2) { background: color-mix(in srgb, var(--warn) 18%, var(--surface)) !important; }
 :root.dark body .badge-success:not(#ot):not(#ot2) { background: color-mix(in srgb, var(--ok) 18%, var(--surface)) !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; } }
+
+

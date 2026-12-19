@@ -64,3 +64,27 @@ $servers | ForEach-Object { Stop-Process -Id $_.Id -Force }
 
 该回归命令需要 pwsh 7 或以上版本；PowerShell 5.1 可能破坏 git archive 的二进制 tar 输出。
 
+
+## 仪表盘主金额测量
+
+主金额规则：1280px 以上，普通金额 30px；主金额（余额看数字本身，今日消费只看第一段实付金额，不含“/ 标准价”）超过 9 个字符时加 `data-ot-long`，只放大到 22px。1280px 以下保持上游 20px。
+
+用真实接口数据测量（不要在页面里改写文字）。`BAL`、`TODAY`、`TODAYSTD` 设定余额、今日实付和今日标准价：
+
+```powershell
+$dist = (Resolve-Path backend/internal/web/dist).Path
+$theme = (Resolve-Path one-theme/theme/public).Path
+$m = @()
+$m += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4790','themed') -PassThru
+$m += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4791','plain') -PassThru
+$env:BAL='123456.78'; $env:TODAY='12345.6789'; $env:TODAYSTD='23456.789'
+$m += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4792','themed') -PassThru
+$m += Start-Process node -ArgumentList @('one-theme/scripts/review-server.mjs',$dist,$theme,'4793','plain') -PassThru
+Remove-Item Env:BAL, Env:TODAY, Env:TODAYSTD
+$env:MEASURE_OUT = Join-Path $env:TEMP 'one-theme-measure'
+$env:MEASURE_PLAIN = '1'   # 同时量无主题对照（浅色）
+node one-theme/scripts/review-measure.cjs
+$m | ForEach-Object { Stop-Process -Id $_.Id -Force }
+```
+
+输出 `measure.json`（原始数据）、`measure.md`（由 json 直接生成的表）和每格截图。合格标准：1280px 以上没有横向滚动，主金额 1 行、无截断，普通金额 30px、长金额 22px；1280px 以下与无主题对照一致。

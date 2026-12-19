@@ -24,6 +24,13 @@ const user = { id: 1, username: 'demo', email: 'demo@example.test', role: 'admin
     await page.waitForTimeout(500)
     const result = await page.evaluate((amount) => {
       const primary = [...document.querySelectorAll('[data-ot-primary]')]
+      if (amount.name === 'long') {
+        if (primary[0]) primary[0].textContent = amount.balance
+        if (primary[1]) {
+          const first = primary[1].querySelector('span:first-child')
+          if (first) first.textContent = amount.cost
+        }
+      }
       const ranges = primary.map(el => {
         const range = document.createRange(); range.selectNodeContents(el)
         const rects = [...range.getClientRects()]; const last = rects[rects.length - 1]

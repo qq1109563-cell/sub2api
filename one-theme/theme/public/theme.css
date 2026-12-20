@@ -17,7 +17,7 @@
   --logo-grad: linear-gradient(105deg, #2b3bff 0%, #8a4dff 55%, #ff4d9a 100%);
   --btn-glass: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%), var(--logo-grad);
   --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,.10) 48%, rgba(255,255,255,.04) 52%), var(--logo-grad);
-  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(40,10,90,.25), 0 7px 20px -7px rgba(138,77,255,.58), 0 1px 2px rgba(40,10,90,.2);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(40,10,90,.25);
   --glass: rgba(255,255,255,.74); --glass-strong: rgba(255,255,255,.92);
   --glass-edge: rgba(255,255,255,.9); --glass-line: rgba(23,24,28,.08);
   --glass-shadow: 0 12px 30px -22px rgba(23,24,28,.35), inset 0 1px 0 rgba(255,255,255,.9);
@@ -34,7 +34,7 @@
   --logo-grad: linear-gradient(105deg, #667cff 0%, #a678ff 55%, #ff80c2 100%);
   --btn-glass: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.04) 48%, rgba(255,255,255,0) 52%), var(--logo-grad);
   --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,.02) 52%), var(--logo-grad);
-  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 24px -10px rgba(138,77,255,.6);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.35);
   --glass: rgba(25,25,31,.82); --glass-strong: rgba(28,28,35,.95);
   --glass-edge: rgba(255,255,255,.13); --glass-line: rgba(255,255,255,.11);
   --glass-shadow: 0 18px 42px -24px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.08);
@@ -363,12 +363,12 @@ body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~=
   --lg-track: inset 0 1px 2px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.03);
   --btn-glass: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.03) 46%, rgba(255,255,255,0) 54%), var(--brand-safe);
   --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.07) 46%, rgba(255,255,255,.02) 54%), var(--brand-safe);
-  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -2px 3px rgba(20,5,50,.3), 0 10px 26px -10px rgba(122,60,240,.6);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -2px 3px rgba(20,5,50,.3);
 }
 :root:not(.dark) {
   --btn-glass: linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.04) 46%, rgba(255,255,255,0) 54%), var(--brand-safe);
   --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.08) 46%, rgba(255,255,255,.02) 54%), var(--brand-safe);
-  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.12), inset 0 -2px 3px rgba(40,10,90,.22), 0 8px 20px -8px rgba(122,60,240,.55), 0 1px 2px rgba(40,10,90,.18);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.12), inset 0 -2px 3px rgba(40,10,90,.22);
 }
 
 /* 给玻璃一点可“透”的底色（参考站：清玻璃要有东西可折射） */
@@ -495,10 +495,10 @@ body :is(.card, .card-glass, .glass, .stat-card):has(.fixed.inset-0):not(#ot):no
   --amount-grad: linear-gradient(105deg, #2633e6 0%, #6c2fe6 55%, #b31f74 100%);
   --btn-glass: linear-gradient(180deg, rgba(255,255,255,.40) 0%, rgba(255,255,255,.10) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
   --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.48) 0%, rgba(255,255,255,.14) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
-  --btn-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45), inset 0 2px 1px rgba(255,255,255,.75), inset 0 -3px 6px rgba(255,255,255,.18), inset 0 -1px 0 rgba(40,10,90,.25), 0 0 0 1px rgba(90,40,200,.20), 0 0 0 4px rgba(255,255,255,.55), 0 0 0 5px rgba(90,40,200,.10), 0 12px 26px -8px rgba(122,60,240,.6), 0 2px 4px rgba(40,10,90,.15);
+  --btn-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45), inset 0 2px 1px rgba(255,255,255,.75), inset 0 -3px 6px rgba(255,255,255,.18), inset 0 -1px 0 rgba(40,10,90,.25), 0 0 0 1px rgba(90,40,200,.20);
   --btn2-bg: rgba(255,255,255,.58); --btn2-img: linear-gradient(180deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,.2) 45%, rgba(255,255,255,0) 60%);
   --btn2-line: rgba(255,255,255,.95);
-  --btn2-shadow: inset 0 2px 0 #fff, inset 0 -4px 8px rgba(110,90,190,.16), 0 0 0 1px rgba(70,40,150,.12), 0 0 0 4px rgba(255,255,255,.55), 0 0 0 5px rgba(70,40,150,.08), 0 10px 20px -8px rgba(70,30,160,.4);
+  --btn2-shadow: inset 0 2px 0 #fff, inset 0 -4px 8px rgba(110,90,190,.16), 0 0 0 1px rgba(70,40,150,.12);
 }
 :root.dark {
   --lg-tint: rgba(22,22,30,.56); --lg-tint-strong: rgba(26,26,34,.88); --lg-tint-menu: rgba(28,28,36,.92); --lg-tint-dialog: rgba(26,26,34,.86);
@@ -512,10 +512,10 @@ body :is(.card, .card-glass, .glass, .stat-card):has(.fixed.inset-0):not(#ot):no
   --amount-grad: linear-gradient(105deg, #7d8fff 0%, #b08cff 55%, #ff8fca 100%);
   --btn-glass: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
   --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.40) 0%, rgba(255,255,255,.12) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
-  --btn-shadow: inset 0 0 0 1.5px rgba(255,255,255,.30), inset 0 2px 1px rgba(255,255,255,.55), inset 0 -3px 6px rgba(255,255,255,.12), 0 0 0 1px rgba(0,0,0,.4), 0 0 0 4px rgba(255,255,255,.10), 0 0 0 5px rgba(255,255,255,.08), 0 10px 26px -8px rgba(122,60,240,.65);
+  --btn-shadow: inset 0 0 0 1.5px rgba(255,255,255,.30), inset 0 2px 1px rgba(255,255,255,.55), inset 0 -3px 6px rgba(255,255,255,.12), 0 0 0 1px rgba(0,0,0,.4);
   --btn2-bg: rgba(255,255,255,.07); --btn2-img: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,0) 60%);
   --btn2-line: rgba(255,255,255,.20);
-  --btn2-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -4px 8px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.45), 0 0 0 4px rgba(255,255,255,.08), 0 0 0 5px rgba(255,255,255,.06), 0 8px 18px -8px rgba(0,0,0,.75);
+  --btn2-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -4px 8px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.45);
 }
 
 /* 背景：品牌色光斑 + 淡网格（伪元素 fixed，不是任何元素的定位祖先）。
@@ -558,7 +558,7 @@ body header:not(#ot) { background-color: color-mix(in srgb, var(--bg) 55%, trans
     -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); box-shadow: var(--lg-rim-side), 8px 0 30px -24px rgba(70,30,160,.35) !important; }
 }
 
-/* 主按钮：紫渐变 + 顶部玻璃高光 + 厚白亮边；次按钮：玻璃胶囊（参考站 Play 按钮） */
+/* 主按钮：紫渐变 + 顶部玻璃高光；次按钮：玻璃胶囊。按钮下方不加投影、光晕和外圈白环。 */
 :root:not(.dark) body .btn-secondary:not(#ot), :root.dark body .btn-secondary:not(#ot) {
   background-color: var(--btn2-bg) !important; background-image: var(--btn2-img) !important; border: 1px solid var(--btn2-line) !important; box-shadow: var(--btn2-shadow) !important; }
 @media (min-width: 900px) {

@@ -58,14 +58,17 @@
 
   /* 1. 鼠标高光：rAF 节流，只更新鼠标下面那一个元素；触屏、含表格的大卡片不启用。 */
   var GLOW = ".btn-primary, .btn-secondary, button[class*='bg-primary-500'], button[class*='bg-primary-600'], a[class*='bg-primary-500'], a[class*='bg-primary-600'], a[class*='from-primary'], .card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window, [data-ot-lens]:not(.sidebar-nav)";
-  var glowEl = null, glowTarget = null, glowCandidate = null, glowRect = null, gx = 0, gy = 0, glowQueued = false, glowSkip = new WeakMap();
+  var glowEl = null, glowTarget = null, glowCandidate = null, glowRect = null, gx = 0, gy = 0, glowQueued = false, glowSkip = new WeakMap(), glowRectCache = new WeakMap();
+  var glowLayer = document.createElement("div");
+  glowLayer.setAttribute("aria-hidden", "true");
+  glowLayer.style.cssText = "position:fixed;left:0;top:0;width:260px;height:260px;pointer-events:none;z-index:2147483000;border-radius:50%;opacity:0;will-change:transform;mix-blend-mode:soft-light;background:radial-gradient(circle,rgba(150,105,255,.20),transparent 68%)";
   function setGlow(el) {
     if (el === glowEl) return;
-    var nextRect = el ? el.getBoundingClientRect() : null;
     if (glowEl) glowEl.removeAttribute("data-ot-glow");
     glowEl = el;
-    glowRect = nextRect;
-    if (el) el.setAttribute("data-ot-glow", "");
+    glowRect = null;
+    if (el) { el.setAttribute("data-ot-glow", ""); if (!glowLayer.parentNode) (document.body || document.documentElement).appendChild(glowLayer); glowLayer.style.opacity = "1"; }
+    else glowLayer.style.opacity = "0";
   }
   function applyGlow() {
     glowQueued = false;
@@ -83,8 +86,7 @@
     }
     setGlow(el);
     if (!el) return;
-    if (!glowRect) glowRect = el.getBoundingClientRect();
-    el.style.setProperty("--glow-transform", "translate3d(" + Math.round(gx - glowRect.left) + "px," + Math.round(gy - glowRect.top) + "px,0)");
+    glowLayer.style.transform = "translate3d(" + Math.round(gx - 130) + "px," + Math.round(gy - 130) + "px,0)";
   }
   document.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse" || !finePointer.matches) return;
@@ -152,11 +154,12 @@
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       if (r.type === "childList") {
+        if (r.target.nodeType === 1) glowRectCache.delete(r.target);
         var owner = r.target.nodeType === 1 && r.target.closest ? r.target.closest(GLOW) : null;
         if (owner) glowSkip.delete(owner);
         if (glowEl && (r.target === glowEl || glowEl.contains(r.target))) glowSkip.delete(glowEl);
       }
-      if (r.type === "attributes") { if (r.target.nodeType === 1 && r.target.matches(UI_ITEM)) { scheduleUi(); return; } continue; }
+      if (r.type === "attributes") { if (r.target.nodeType === 1) glowRectCache.delete(r.target); if (r.target.nodeType === 1 && r.target.matches(UI_ITEM)) scheduleUi(); continue; }
       for (var j = 0; j < r.addedNodes.length; j++) if (relevant(r.addedNodes[j])) { scheduleUi(); return; }
       for (var k = 0; k < r.removedNodes.length; k++) if (relevant(r.removedNodes[k])) { scheduleUi(); return; }
     }
@@ -171,7 +174,8 @@
     scrollTimer = setTimeout(function () { scrollTimer = 0; root.removeAttribute("data-ot-scrolling"); }, 400);
   }, { passive: true, capture: true });
   window.addEventListener("resize", scheduleLens, { passive: true });
-  window.addEventListener("resize", function () { glowRect = null; }, { passive: true });
+  window.addEventListener("resize", function () { glowRectCache = new WeakMap(); glowRect = null; }, { passive: true });
+  document.addEventListener("scroll", function () { if (glowEl) { glowRectCache.delete(glowEl); glowRect = glowEl.getBoundingClientRect(); glowRectCache.set(glowEl, glowRect); } }, { passive: true, capture: true });
   scheduleUi();
 
   /* 金额覆盖只处理真实页面结构，避免扫描整页文本。 */

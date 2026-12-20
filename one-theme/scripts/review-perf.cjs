@@ -12,6 +12,7 @@ const OUT = process.env.PERF_OUT || path.join(require('os').tmpdir(), 'one-theme
 const RUNS = Number(process.env.PERF_RUNS || 3)
 const RATE = Number(process.env.PERF_RATE || 4)
 const MODE = process.env.PERF_MODE || 'light'
+const ACCT_N_EXPECTED = Number(process.env.ACCT_N || 0)
 const pages = JSON.parse(process.env.PERF_PAGES || '["/dashboard","/admin/accounts"]')
 const DURATION = 3000
 fs.mkdirSync(OUT, { recursive: true })
@@ -58,7 +59,7 @@ async function once(b, port, route, kind) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE })
   await cdp.send('Performance.enable')
   await p.waitForTimeout(500)
-  const beforeScroll = await p.evaluate(() => ({ height: document.documentElement.scrollHeight, viewport: window.innerHeight, top: window.scrollY, containers: [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 8 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)).map(e => ({ e, top: e.scrollTop, max: e.scrollHeight - e.clientHeight })) }))
+  const beforeScroll = await p.evaluate(() => { const els = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 8 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)); const e = els.sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0]; return { height: document.documentElement.scrollHeight, viewport: window.innerHeight, top: window.scrollY, rows: document.querySelectorAll('tbody tr').length, container: e ? { top: e.scrollTop, max: e.scrollHeight - e.clientHeight } : null } })
   await p.evaluate(() => {
     window.__perf = { frames: [], long: [], on: true }
     window.__perfScroll = { max: window.scrollY, min: window.scrollY }
@@ -70,22 +71,34 @@ async function once(b, port, route, kind) {
   })
   await scenario(p, kind, route)
   const r = await p.evaluate(() => { window.__perf.on = false; if (window.__perfObs) window.__perfObs.disconnect(); return { ...window.__perf, scroll: window.__perfScroll } })
-  const afterScroll = await p.evaluate(() => ({ height: document.documentElement.scrollHeight, viewport: window.innerHeight, top: window.scrollY, containers: [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 8 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)).map(e => ({ top: e.scrollTop, max: e.scrollHeight - e.clientHeight })) }))
+  const afterScroll = await p.evaluate(() => { const els = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 8 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)); const e = els.sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0]; return { height: document.documentElement.scrollHeight, viewport: window.innerHeight, top: window.scrollY, container: e ? { top: e.scrollTop, max: e.scrollHeight - e.clientHeight } : null } })
   const metrics = await cdp.send('Performance.getMetrics')
   const metric = (name) => (metrics.metrics.find(x => x.name === name) || {}).value || 0
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
   await ctx.close()
   const f = r.frames.slice(1)
-  const containerScrollable = beforeScroll.containers.some(x => x.max > 1)
-  const containerMoved = beforeScroll.containers.some((x, i) => Math.abs((afterScroll.containers[i] || {}).top - x.top) > 1)
-  return { frames: f.length, mean: +mean(f).toFixed(2), p50: +pct(f, 0.5).toFixed(1), p95: +pct(f, 0.95).toFixed(1), max: +Math.max(0, ...f).toFixed(1), over50: f.filter(x => x > 50).length, longtasks: r.long.length, longMs: Math.round(r.long.reduce((a, x) => a + x, 0)), recalcStyleMs: +((metric('RecalcStyleDuration') * 1000).toFixed(1)), layoutMs: +((metric('LayoutDuration') * 1000).toFixed(1)), layoutCount: metric('LayoutCount'), scrollable: afterScroll.height > afterScroll.viewport + 1 || containerScrollable, scrollMoved: (r.scroll && (r.scroll.max - r.scroll.min > 1)) || containerMoved }
+  const containerScrollable = !!beforeScroll.container && beforeScroll.container.max > 1
+  const containerMoved = !!beforeScroll.container && !!afterScroll.container && Math.abs(afterScroll.container.top - beforeScroll.container.top) > 1
+  return { frames: f.length, mean: +mean(f).toFixed(2), p50: +pct(f, 0.5).toFixed(1), p95: +pct(f, 0.95).toFixed(1), max: +Math.max(0, ...f).toFixed(1), over50: f.filter(x => x > 50).length, longtasks: r.long.length, longMs: Math.round(r.long.reduce((a, x) => a + x, 0)), recalcStyleMs: +((metric('RecalcStyleDuration') * 1000).toFixed(1)), layoutMs: +((metric('LayoutDuration') * 1000).toFixed(1)), layoutCount: metric('LayoutCount'), rows: beforeScroll.rows, scrollable: afterScroll.height > afterScroll.viewport + 1 || containerScrollable, scrollMoved: (r.scroll && (r.scroll.max - r.scroll.min > 1)) || containerMoved }
+}
+
+async function onceValid(b, name, port, route, kind) {
+  let last
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    last = await once(b, port, route, kind)
+    const invalidScroll = kind === 'scroll' && !last.scrollMoved
+    const overloadedBaseline = name === targets[0][0] && last.mean > 9
+    if (!invalidScroll && !overloadedBaseline) return { ...last, attempt, discarded: 0 }
+    console.log('discard', name, route, kind, attempt, JSON.stringify({ mean: last.mean, scrollMoved: last.scrollMoved }))
+  }
+  return { ...last, attempt: 6, discarded: 1 }
 }
 
 ;(async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME_EXE || undefined })
   const raw = []
   for (const route of pages) for (const kind of ['scroll', 'mouse']) for (let i = 0; i < RUNS; i++) for (const [name, port] of targets) {
-    const m = await once(b, port, route, kind)
+    const m = await onceValid(b, name, port, route, kind)
     raw.push({ target: name, route, kind, run: i + 1, ...m })
     console.log(name, route, kind, i + 1, JSON.stringify(m))
   }
@@ -99,13 +112,13 @@ async function once(b, port, route, kind) {
       const p95 = median(rs.map(r => r.p95))
       const baseMean = median(base.map(r => r.mean))
       const avg = median(rs.map(r => r.mean))
-      rows.push({ route, kind, target: name, frames: median(rs.map(r => r.frames)), mean: avg, meanRatio: +(avg / baseMean).toFixed(2), p50: median(rs.map(r => r.p50)), p95, ratio: +(p95 / baseP95).toFixed(2), max: median(rs.map(r => r.max)), over50: median(rs.map(r => r.over50)), longtasks: median(rs.map(r => r.longtasks)), longMs: median(rs.map(r => r.longMs)), recalcStyleMs: median(rs.map(r => r.recalcStyleMs)), layoutMs: median(rs.map(r => r.layoutMs)), layoutCount: median(rs.map(r => r.layoutCount)), scrollable: rs.every(r => r.scrollable), scrollMoved: rs.every(r => r.scrollMoved) })
+      rows.push({ route, kind, target: name, frames: median(rs.map(r => r.frames)), mean: avg, meanRatio: +(avg / baseMean).toFixed(2), p50: median(rs.map(r => r.p50)), p95, ratio: +(p95 / baseP95).toFixed(2), max: median(rs.map(r => r.max)), over50: median(rs.map(r => r.over50)), longtasks: median(rs.map(r => r.longtasks)), longMs: median(rs.map(r => r.longMs)), recalcStyleMs: median(rs.map(r => r.recalcStyleMs)), layoutMs: median(rs.map(r => r.layoutMs)), layoutCount: median(rs.map(r => r.layoutCount)), rows: median(rs.map(r => r.rows)), scrollable: rs.every(r => r.scrollable), scrollMoved: rs.every(r => r.scrollMoved) })
     }
   }
   fs.writeFileSync(path.join(OUT, 'perf.json'), JSON.stringify({ rate: RATE, runs: RUNS, mode: MODE, durationMs: DURATION, targets, raw, rows }, null, 1))
   const kindName = { scroll: '滚动 3 秒', mouse: '鼠标移动 3 秒' }
   const lines = [`CPU 降速 ${RATE} 倍，1440×900，${MODE}，每格 ${RUNS} 次取中位数。`, '', '| 页面 | 场景 | 版本 | 帧数 | 平均帧 ms | p95 ms | p95 比例 | 平均比率 | 样式重算 ms | 布局 ms | 布局次数 | 长任务数 | 可滚动 | 合格 |', '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|']
-  for (const r of rows) { const pass = r.target === targets[0][0] ? '基线' : (r.ratio <= 1.2 && r.meanRatio <= 1.2 && r.scrollable ? '是' : '否'); lines.push(`| ${r.route} | ${kindName[r.kind]} | ${r.target} | ${r.frames} | ${r.mean} | ${r.p95} | ${r.ratio} | ${r.meanRatio} | ${r.recalcStyleMs} | ${r.layoutMs} | ${r.layoutCount} | ${r.longtasks} | ${r.scrollable ? '是' : '否'} | ${pass} |`) }
+  for (const r of rows) { const pass = r.target === targets[0][0] ? '基线' : (r.ratio <= 1.2 && r.meanRatio <= 1.2 && r.scrollable && (r.kind !== 'scroll' || r.scrollMoved) ? '是' : '否'); lines.push(`| ${r.route} | ${kindName[r.kind]} | ${r.target} | ${r.frames} | ${r.mean} | ${r.p95} | ${r.ratio} | ${r.meanRatio} | ${r.recalcStyleMs} | ${r.layoutMs} | ${r.layoutCount} | ${r.longtasks} | rows=${r.rows},${r.scrollable && (r.kind !== 'scroll' || r.scrollMoved) ? '动' : '未动'} | ${pass} |`) }
   for (const route of pages) for (const kind of ['scroll', 'mouse']) {
     const bse = rows.find(r => r.route === route && r.kind === kind && r.target === targets[0][0])
     for (const r of rows.filter(x => x.route === route && x.kind === kind && x.target !== targets[0][0])) lines.push(`- ${route} ${kindName[kind]}：${r.target} 比 ${bse.target} 长任务 ${r.longtasks - bse.longtasks >= 0 ? '+' : ''}${r.longtasks - bse.longtasks} 个（中位数）`)

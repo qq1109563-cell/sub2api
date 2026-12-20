@@ -626,12 +626,13 @@ body textarea:not(#ot) { border-radius: 18px !important; background-color: var(-
 body :is(.card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window):not(.sticky):not(.fixed):not(.absolute):not(:has(table)):not(#ot) { position: relative; isolation: isolate; }
 body :is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):not(.absolute):not(.fixed):not(.switch):not([role="switch"]):not(#ot) { position: relative; isolation: isolate; }
 body [data-ot-glow]:is(.card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn-secondary)::before {
-  content: ""; position: absolute; left: 0; top: 0; z-index: -1; width: 260px; height: 260px; border-radius: 50%; pointer-events: none;
+  --glow-transform: inherit; content: ""; position: absolute; left: 0; top: 0; z-index: -1; width: 260px; height: 260px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle at center, var(--glow-in), transparent 65%); transform: var(--glow-transform, translate3d(-999px,-999px,0)) translate3d(-130px,-130px,0); will-change: transform; }
 body [data-ot-glow]:is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], [data-ot-lens])::after {
-  content: ""; position: absolute; left: 0; top: 0; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+  --glow-transform: inherit; content: ""; position: absolute; left: 0; top: 0; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, transparent 54%, var(--glow-rim) 60%, var(--glow-rim2) 67%, transparent 76%);
-  transform: var(--glow-transform, translate3d(-999px,-999px,0)) translate3d(-75px,-75px,0); will-change: transform; overflow: clip; }
+  transform: var(--glow-transform, translate3d(-999px,-999px,0)) translate3d(-75px,-75px,0); will-change: transform; }
+body :is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], [data-ot-lens]) { overflow: clip; }
 /* 仪表盘高频鼠标移动时保留卡片内部柔光，暂停卡片边缘绘制，避免大面积重绘。 */
 /* ---- 2. 滑动镜片 ---- */
 body [data-ot-lens]:not(#ot) { position: relative; isolation: isolate; }
@@ -727,7 +728,7 @@ body :is(.input, input[type="text"], input[type="email"], input[type="password"]
 @media (prefers-reduced-transparency: reduce) {
   html body::before { animation: none !important; will-change: auto !important; }
   :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { background-color: var(--surface) !important; background-image: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root body::before, :root[data-ot-page] body::before { background: var(--bg) !important; }
+  html :root body::before, html :root[data-ot-page] body::before { background: var(--bg) !important; background-image: none !important; }
 }
 /* ---- 逃逸补充：含固定层的元素不要装饰、不要隔离、不要动画 ---- */
 body :is(.card, .card-glass, .glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn, [data-ot-lens]):has(.fixed.inset-0):not(#ot):not(#ot2) { isolation: auto !important; animation: none !important; }

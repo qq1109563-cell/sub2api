@@ -50,16 +50,14 @@
   }
   liquidGlass();
 
-  /* v17 动效。都只写 CSS 变量和 data 属性，不改组件结构；减少动效时不开镜片动画。 */
+  /* 液态玻璃动效使用 CSS 变量和 data 属性。 */
   var mq = function (q) { return window.matchMedia ? window.matchMedia(q) : { matches: false }; };
   var finePointer = mq("(hover: hover) and (pointer: fine)");
   var calm = mq("(prefers-reduced-motion: reduce)");
-  if (calm.addEventListener) calm.addEventListener("change", function () { scheduleLens(); });
+  var solid = mq("(prefers-reduced-transparency: reduce)");
 
   /* One decorative layer. IntersectionObserver supplies geometry outside the input path. */
   var GLOW_CARDS = ".card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window";
-  var GLOW_CONTROLS = ".btn-primary, .btn-secondary, button[class*='bg-primary-500'], button[class*='bg-primary-600'], a[class*='bg-primary-500'], a[class*='bg-primary-600'], a[class*='from-primary'], [data-ot-lens]:not(.sidebar-nav)";
-  var GLOW = GLOW_CARDS + ", " + GLOW_CONTROLS;
   var glowEl = null, glowTarget = null, gx = 0, gy = 0, glowFrame = 0, geometryFrame = 0, lastGlowPaint = 0;
   var glowRects = new WeakMap(), glowSkip = new WeakMap();
   var glowLayer = document.createElement("div");
@@ -70,7 +68,7 @@
     if (glowTarget) scheduleGlow();
   });
   function glowEnabled() {
-    return glowObserver && finePointer.matches && !calm.matches && innerWidth >= 900 && !/^\/admin\/accounts\/?$/.test(location.pathname);
+    return glowObserver && finePointer.matches && !calm.matches && !solid.matches && innerWidth >= 900 && !/^\/admin\/accounts\/?$/.test(location.pathname);
   }
   function refreshGlowGeometry() {
     if (!glowObserver || geometryFrame) return;
@@ -80,11 +78,12 @@
       glowObserver.disconnect();
       if (!glowEnabled() || !document.body) return;
       if (!glowLayer.isConnected) document.body.appendChild(glowLayer);
-      document.querySelectorAll(GLOW).forEach(function (el) { glowObserver.observe(el); });
+      document.querySelectorAll(GLOW_CARDS).forEach(function (el) { glowObserver.observe(el); });
     });
   }
   function setGlow(el) {
     if (el === glowEl) return;
+    glowLayer.removeAttribute("data-follow");
     if (glowEl) glowEl.removeAttribute("data-ot-glow");
     glowEl = el;
     if (el) el.setAttribute("data-ot-glow", "");
@@ -95,21 +94,22 @@
   }
   function applyGlow(now) {
     glowFrame = 0;
-    var el = glowEnabled() && glowTarget && glowTarget.isConnected && glowTarget.closest(GLOW);
+    var el = glowEnabled() && glowTarget && glowTarget.isConnected && glowTarget.closest(GLOW_CARDS);
     var rect = el && glowRects.get(el);
-    if (rect && (el.disabled || glowTarget.closest("table, .table-wrapper") || el.matches("[role='switch'], .switch"))) rect = null;
-    if (rect && el.matches(GLOW_CARDS)) {
+    if (rect && !glowTarget.closest("table, .table-wrapper")) {
       if (!glowSkip.has(el)) glowSkip.set(el, !!el.querySelector("table, .fixed.inset-0"));
       if (glowSkip.get(el)) rect = null;
-    }
+    } else rect = null;
     if (!rect || !rect.width || !rect.height) { setGlow(null); return; }
-    if (el === glowEl && now - lastGlowPaint < 48) { scheduleGlow(); return; }
-    setGlow(el);
+    if (el === glowEl) {
+      if (now - lastGlowPaint < 48) { scheduleGlow(); return; }
+      glowLayer.setAttribute("data-follow", "");
+    } else {
+      setGlow(el);
+      glowLayer.dataset.kind = "card";
+      glowLayer.style.clipPath = "inset(" + Math.max(0, rect.top) + "px " + Math.max(0, innerWidth - rect.right) + "px " + Math.max(0, innerHeight - rect.bottom) + "px " + Math.max(0, rect.left) + "px round 16px)";
+    }
     lastGlowPaint = now;
-    var kind = el.matches(GLOW_CONTROLS) ? "rim" : "card";
-    if (glowLayer.dataset.kind !== kind) glowLayer.dataset.kind = kind;
-    var clip = "inset(" + Math.max(0, rect.top) + "px " + Math.max(0, innerWidth - rect.right) + "px " + Math.max(0, innerHeight - rect.bottom) + "px " + Math.max(0, rect.left) + "px round " + (kind === "card" ? 16 : 10) + "px)";
-    if (glowLayer.style.clipPath !== clip) glowLayer.style.clipPath = clip;
     glowLayer.style.setProperty("--glow-transform", "translate3d(" + gx + "px," + gy + "px,0)");
   }
   document.addEventListener("pointermove", function (e) {
@@ -118,7 +118,7 @@
     scheduleGlow();
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", function () { glowTarget = null; setGlow(null); });
-  [finePointer, calm].forEach(function (media) {
+  [finePointer, calm, solid].forEach(function (media) {
     if (media.addEventListener) media.addEventListener("change", function () { setGlow(null); refreshGlowGeometry(); });
   });
   /* 2. 滑动镜片：标签页、购买页切换、侧边栏选中项。 */
@@ -127,18 +127,39 @@
     [".tabs", ".tab-active"],
     ["[class~='rounded-xl'][class~='bg-gray-100'][class~='p-1']", ":scope > [class~='bg-white']"]
   ];
-  function placeLens(box, act) {
-    var b = box.getBoundingClientRect(), a = act.getBoundingClientRect();
+  var sidebarBox = null, sidebarPose = null;
+  function moveLens(box, item) {
+    var b = box.getBoundingClientRect(), a = item.getBoundingClientRect();
     box.style.setProperty("--lx", Math.round(a.left - b.left - box.clientLeft + box.scrollLeft) + "px");
     box.style.setProperty("--ly", Math.round(a.top - b.top - box.clientTop + box.scrollTop) + "px");
     box.style.setProperty("--lw", Math.round(a.width) + "px");
     box.style.setProperty("--lh", Math.round(a.height) + "px");
-    if (!box.hasAttribute("data-ot-lens")) {
-      box.setAttribute("data-ot-lens", "");
-      refreshGlowGeometry();
-      if (!calm.matches) requestAnimationFrame(function () { requestAnimationFrame(function () { box.setAttribute("data-ot-lens-ready", ""); }); });
-    }
   }
+  function placeLens(box, act) {
+    var previous;
+    if (box.matches(".sidebar-nav")) {
+      // Route changes remount the sidebar, sometimes before the links are loaded.
+      if (!calm.matches && sidebarBox !== box) previous = sidebarPose;
+      sidebarBox = box;
+    }
+    if (box.hasAttribute("data-ot-lens") && !box.hasAttribute("data-ot-lens-ready")) return;
+    if (previous) {
+      previous.forEach(function (value, i) { box.style.setProperty(lensProperties[i], value); });
+    } else {
+      moveLens(box, act);
+      if (box === sidebarBox) sidebarPose = lensProperties.map(function (key) { return box.style.getPropertyValue(key); });
+    }
+    if (box.hasAttribute("data-ot-lens")) return;
+    box.setAttribute("data-ot-lens", "");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (!box.isConnected || !box.hasAttribute("data-ot-lens")) return;
+        box.setAttribute("data-ot-lens-ready", "");
+        if (previous) requestAnimationFrame(scheduleLens);
+      });
+    });
+  }
+  var lensProperties = ["--lx", "--ly", "--lw", "--lh"];
   function updateLenses() {
     lensQueued = false;
     for (var i = 0; i < LENS.length; i++) {
@@ -180,7 +201,7 @@
       if (r.target === glowLayer) continue;
       if (r.type === "attributes") {
         if (r.target.matches(UI_ITEM)) uiChanged = true;
-        if (r.target === root || r.target.matches(GLOW) || r.target.contains(glowEl)) geometryChanged = true;
+        if (r.target === root || r.target.matches(GLOW_CARDS) || r.target.contains(glowEl)) geometryChanged = true;
         continue;
       }
       if (r.addedNodes.length === 1 && r.addedNodes[0] === glowLayer) continue;
@@ -196,20 +217,15 @@
     if (uiChanged) { scheduleUi(); }
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
-  /* Pause the background while scrolling. The next pointer input uses refreshed bounds. */
-  var scrollTimer = 0, glowScrollTimer = 0;
+  /* The next pointer input after scrolling uses refreshed bounds. */
+  var glowScrollTimer = 0;
   document.addEventListener("scroll", function () {
-    if (glowEnabled()) {
-      if (!glowScrollTimer) glowRects = new WeakMap();
-      glowTarget = null;
-      setGlow(null);
-      clearTimeout(glowScrollTimer);
-      glowScrollTimer = setTimeout(function () { glowScrollTimer = 0; refreshGlowGeometry(); }, 120);
-    }
-    if (!root.hasAttribute("data-ot-page")) return;
-    if (!scrollTimer) root.setAttribute("data-ot-scrolling", "");
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(function () { scrollTimer = 0; root.removeAttribute("data-ot-scrolling"); }, 400);
+    if (!glowEnabled()) return;
+    if (!glowScrollTimer) glowRects = new WeakMap();
+    glowTarget = null;
+    setGlow(null);
+    clearTimeout(glowScrollTimer);
+    glowScrollTimer = setTimeout(function () { glowScrollTimer = 0; refreshGlowGeometry(); }, 120);
   }, { passive: true, capture: true });
   window.addEventListener("resize", function () { scheduleLens(); setGlow(null); refreshGlowGeometry(); }, { passive: true });
   scheduleUi();

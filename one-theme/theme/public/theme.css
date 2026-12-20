@@ -11,7 +11,7 @@
   --line: #e4e4df; --line-2: #d3d3cc;
   --accent: #6a45ff; --accent-bg: #f1edff; --accent-h: #5a36f0;
   --grad: var(--accent);
-  --ring: 0 0 0 3px rgba(10, 10, 11, .06);
+  --ring: 0 0 0 1px var(--accent);
   --pop: 0 12px 32px -12px rgba(10, 10, 11, .18), 0 2px 6px -2px rgba(10, 10, 11, .06);
   --danger: #dc2626; --danger-line: #f3c4c4; --ok: #166534; --ok-bg: #ecfdf3;
   --logo-grad: linear-gradient(105deg, #2b3bff 0%, #8a4dff 55%, #ff4d9a 100%);
@@ -22,7 +22,6 @@
   --glass-edge: rgba(255,255,255,.9); --glass-line: rgba(23,24,28,.08);
   --glass-shadow: 0 12px 30px -22px rgba(23,24,28,.35), inset 0 1px 0 rgba(255,255,255,.9);
   --warn: #a16207; --warn-line: #e9c46a; --disabled-bg: #e4e4df; --disabled-fg: #8b8d96;
-  --motion-fast: 160ms; --motion-slow: 260ms;
   color-scheme: light;
 }
 :root.dark {
@@ -30,7 +29,6 @@
   --ink: #f4f4f6; --ink-2: #b4b4bc; --ink-3: #a1a1ab;
   --line: #26262b; --line-2: #34343a;
   --accent: #a68bff; --accent-bg: rgba(138,77,255,.18); --accent-h: #b9a3ff; --grad: #8d73ff;
-  --ring: 0 0 0 3px rgba(255, 255, 255, .08);
   --pop: 0 16px 40px -12px rgba(0, 0, 0, .6);
   --danger: #f87171; --danger-line: #5b2626; --ok: #4ade80; --ok-bg: rgba(34, 197, 94, .12);
   --logo-grad: linear-gradient(105deg, #667cff 0%, #a678ff 55%, #ff80c2 100%);
@@ -49,7 +47,7 @@ html, body { background: var(--bg) !important; }
 body { color: var(--ink-2); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 #app > div.min-h-screen, #app > div > div.min-h-screen { background-color: transparent !important; background-image: none !important; }
 ::selection { background: rgba(58, 76, 196, .16); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 
 /* 首页模糊光斑、网格底纹去掉 */
 body [class*="blur-3xl"], body [class*="blur-2xl"][class*="bg-primary"], body .absolute.inset-0[class*="bg-[size:"], body .absolute.inset-0.bg-gradient-to-br[class*="from-gray-50"], body .bg-mesh-gradient { display: none !important; }
@@ -280,10 +278,6 @@ body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrappe
 /* This follows the glass rule and has the same ID specificity, so fixed overlays escape card containing blocks. */
 body :is(.card, .card-glass, .glass):has(.fixed.inset-0):not(#ot):not(#ot2) { overflow: visible !important; transform: none !important; contain: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 body :is(.card, .card-glass, .glass):has(.fixed.inset-0):not(#ot):not(#ot2) .fixed.inset-0 { position: fixed !important; }
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  body :is(.card, .stat-card, .table-container, .table-wrapper):not(#ot) { transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, transform var(--motion-fast) ease; }
-  body :is(.card, .stat-card):not(#ot):hover { transform: translateY(-1px); box-shadow: 0 16px 34px -24px rgba(23,24,28,.38), inset 0 1px 0 var(--glass-edge) !important; }
-}
 body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(.switch):not([role="switch"]):not(#ot) { background: var(--btn-glass) !important; color: #fff !important; border: 0 !important; box-shadow: var(--btn-shadow) !important; text-shadow: 0 1px 1px rgba(40,10,90,.25); }
 body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(.switch):not([role="switch"]):not(#ot):hover { background: var(--btn-glass-h) !important; }
 body .sidebar-link-active::after, body .navigation-progress-bar { background: var(--logo-grad) !important; }
@@ -345,7 +339,6 @@ body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~=
   --lg-rim: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.5), inset 0 -1px 0 rgba(23,24,28,.03);
   --lg-rim-side: inset -1px 0 0 rgba(255,255,255,.7);
   --lg-shadow: 0 1px 2px rgba(23,24,28,.04), 0 18px 40px -28px rgba(23,24,28,.32);
-  --lg-shadow-h: 0 1px 2px rgba(23,24,28,.05), 0 24px 46px -26px rgba(23,24,28,.38);
   --lg-pop: 0 24px 60px -24px rgba(23,24,28,.30), 0 2px 8px -2px rgba(23,24,28,.08);
   --lg-blur: blur(20px) saturate(170%); --lg-tint-menu: rgba(255,255,255,.92);
   --lg-head-sheen: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0));
@@ -359,7 +352,6 @@ body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~=
   --lg-rim: inset 0 1px 0 rgba(255,255,255,.11), inset 0 0 0 1px rgba(255,255,255,.035);
   --lg-rim-side: inset -1px 0 0 rgba(255,255,255,.05);
   --lg-shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 44px -26px rgba(0,0,0,.85);
-  --lg-shadow-h: 0 1px 2px rgba(0,0,0,.35), 0 26px 50px -24px rgba(0,0,0,.9);
   --lg-pop: 0 28px 64px -24px rgba(0,0,0,.78), 0 2px 8px -2px rgba(0,0,0,.4);
   --lg-head-sheen: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0));
   --lg-track: inset 0 1px 2px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.03);
@@ -392,9 +384,6 @@ body :is(.table-container, .table-wrapper):not(header):not(#ot) {
   /* 大表格卡片：不做实时模糊（滚动时不用每帧重算），改用更实的玻璃底 */
   body .card:has(table):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--lg-tint-strong) !important; }
 }
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  body :is(.card, .stat-card):not(#ot):hover { box-shadow: var(--lg-rim), var(--lg-shadow-h) !important; }
-}
 
 /* 顶栏：与参考站顶栏同参数 blur(24px) saturate(1.5)，底部一条亮边 */
 body header:not(#ot) { background-color: color-mix(in srgb, var(--bg) 72%, transparent) !important; background-image: var(--lg-head-sheen) !important;
@@ -422,28 +411,32 @@ body :is(.dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"],
     -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important; }
 }
 
-/* 弹窗：页面变暗等待，玻璃板升起（遮罩只变暗不模糊，否则遮罩成为 backdrop root，板子透不到页面） */
+/* 弹窗：遮罩只变暗，淡入和缩放都在玻璃面板上。 */
 body .modal-overlay:not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 body .modal-content:not(#ot) { background-color: var(--lg-tint-strong) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
   border-radius: 24px !important; box-shadow: var(--lg-rim), 0 30px 80px -30px rgba(10,10,11,.42) !important; }
 @media (min-width: 900px) {
   body .modal-content:not(#ot) { -webkit-backdrop-filter: blur(28px) saturate(180%) !important; backdrop-filter: blur(28px) saturate(180%) !important; }
 }
-@keyframes ot-rise { from { opacity: 0; transform: translateY(10px) scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes ot-dialog-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  body .modal-content:not(:has(.fixed.inset-0)):not(#ot) { animation: ot-rise 280ms cubic-bezier(.2, .9, .3, 1.12) both; }
+  body .modal-overlay.modal-enter-active { transition-duration: 160ms; }
+  body .modal-overlay.modal-enter-active .modal-content { transition: none; opacity: 1; transform: none; }
+  body .modal-content:not(:has(.fixed.inset-0)):not(#ot),
+  body .fixed.inset-0 > .flex > .relative[class*="rounded-xl"][class*="shadow-xl"]:not(:has(.fixed.inset-0)):not(#ot) {
+    animation: ot-dialog-in 160ms ease-out backwards;
+  }
 }
 
-/* 按钮：主按钮保留紫渐变（加深版），加玻璃高光/内亮边；悬停微胀、按下回弹 */
+/* 按钮：主按钮保留紫渐变（加深版）、玻璃高光和内亮边。 */
 body .btn-secondary:not(#ot) { background-color: var(--lg-tint-strong) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
   box-shadow: var(--lg-rim), 0 2px 6px -3px rgba(23,24,28,.16) !important; }
 body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(.switch):not([role="switch"]):not(#ot):not(#ot2) { text-shadow: none !important; }
 :root.dark body .btn-secondary:not(#ot) { background-color: #23232a !important; border-color: rgba(255,255,255,.1) !important; }
 @media (prefers-reduced-motion: no-preference) {
   body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot) {
-    transition: transform 240ms cubic-bezier(.3, 1.6, .5, 1), box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease !important; }
-  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):hover { transform: scale(1.025); }
-  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):active { transform: scale(.97); transition-duration: 90ms !important; }
+    transition: transform 120ms ease-out, background-color 120ms ease, border-color 120ms ease, color 120ms ease !important; }
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):active:not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot) { transform: translateY(1px); }
 }
 
 /* 标签页：凹下去的轨道 + 选中项是玻璃“镜片”（只加高光/阴影，不改底色，回归值保持） */
@@ -471,7 +464,7 @@ body :is(.input, input[type="text"], input[type="email"], input[type="password"]
 
 /* 逃逸：任何含 .fixed.inset-0 的玻璃元素都去掉 backdrop-filter/filter/transform/动画，固定层相对视口铺满（放最后，两个 ID 压过上面所有规则） */
 body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper, .modal-content, .dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"], header, .btn):has(.fixed.inset-0):not(#ot):not(#ot2) {
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important; transform: none !important; animation: none !important; contain: none !important; }
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important; transform: none !important; transition: none !important; animation: none !important; contain: none !important; }
 body :is(.card, .card-glass, .glass, .stat-card):has(.fixed.inset-0):not(#ot):not(#ot2) { background-color: var(--lg-tint-strong) !important; }
 /* 对比度补丁（实测 <4.5 的几处）：浅色危险徽章字加深；深色弹窗步骤圆点用中性底 */
 :root:not(.dark) body .badge-danger:not(#ot):not(#ot2) { color: #b91c1c !important; }
@@ -489,7 +482,6 @@ body :is(.card, .card-glass, .glass, .stat-card):has(.fixed.inset-0):not(#ot):no
   --lg-edge: rgba(255,255,255,.88);
   --lg-rim: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.55), inset 0 0 22px rgba(255,255,255,.45);
   --lg-shadow: 0 0 0 1px rgba(70,40,150,.07), 0 2px 6px rgba(40,20,90,.05), 0 24px 46px -24px rgba(70,30,160,.38);
-  --lg-shadow-h: 0 0 0 1px rgba(70,40,150,.09), 0 3px 8px rgba(40,20,90,.06), 0 30px 54px -24px rgba(70,30,160,.45);
   --lg-blur: blur(26px) saturate(190%);
   --lg-ring: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 7px rgba(255,255,255,.30), 0 0 0 8px rgba(255,255,255,.55);
   --lg-input: color-mix(in srgb, var(--surface) 74%, transparent);
@@ -508,7 +500,6 @@ body :is(.card, .card-glass, .glass, .stat-card):has(.fixed.inset-0):not(#ot):no
   --lg-edge: rgba(255,255,255,.17);
   --lg-rim: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 1px rgba(255,255,255,.07), inset 0 0 22px rgba(255,255,255,.045);
   --lg-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 26px 50px -24px rgba(0,0,0,.85);
-  --lg-shadow-h: 0 0 0 1px rgba(0,0,0,.4), 0 30px 56px -22px rgba(0,0,0,.9);
   --lg-blur: blur(26px) saturate(170%);
   --lg-ring: 0 0 0 1px rgba(255,255,255,.16), 0 0 0 7px rgba(255,255,255,.06), 0 0 0 8px rgba(255,255,255,.12);
   --lg-input: color-mix(in srgb, var(--surface) 70%, transparent);
@@ -607,46 +598,33 @@ body textarea:not(#ot) { border-radius: 18px !important; background-color: var(-
   :root body::before { background: var(--bg) !important; }
 }
 
-/* ================= v17 会动的液态玻璃 =================
-   1 鼠标高光：一个固定层绘制柔光或亮环，按当前卡片或控件的边界裁剪。
-   2 滑动镜片：容器 ::before 画一块玻璃胶囊，theme.js 写 --lx/--ly/--lw/--lh，弹簧曲线滑过去；
-     选中项自己的底色延迟到镜片到位才出现（回归里量的颜色不变）。
-   3 极光：body::before 只动 transform，独立合成层，周期 34s。
-   所有装饰都是伪元素，不是任何 .fixed.inset-0 的祖先；含 .fixed.inset-0 的元素一律关掉（见最后的逃逸补充）。 */
+/* ================= 液态玻璃动效 =================
+   卡片高光裁剪在当前卡片内，标签和侧栏用单块镜片滑动。 */
 @property --lx { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --ly { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --lw { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --lh { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --glow-transform { syntax: '*'; inherits: false; initial-value: translate3d(-999px,-999px,0); }
-:root:not(.dark) { --glow-in: rgba(150,105,255,.20); --glow-rim: rgba(255,255,255,1); --glow-rim2: rgba(160,120,255,.55); --spring: cubic-bezier(.32, 1.22, .5, 1); }
-:root.dark { --glow-in: rgba(190,170,255,.09); --glow-rim: rgba(255,255,255,.75); --glow-rim2: rgba(166,120,255,.6); --spring: cubic-bezier(.32, 1.22, .5, 1); }
+:root { --glow-in: rgba(150,105,255,.13); --lens-duration: 220ms; --lens-ease: cubic-bezier(.2, .65, .35, 1); }
+:root.dark { --glow-in: rgba(190,170,255,.06); }
 
 /* ---- 1. 鼠标高光 ---- */
 .ot-pointer-glow { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
-.ot-pointer-glow::before, .ot-pointer-glow::after {
-  --glow-transform: inherit; content: ""; position: absolute; left: 0; top: 0; opacity: 0;
-}
 .ot-pointer-glow::before {
-  width: 260px; height: 260px;
+  --glow-transform: inherit; content: ""; position: absolute; left: 0; top: 0; opacity: 0;
+  width: 176px; height: 176px;
   background: radial-gradient(circle, var(--glow-in), transparent 65%);
-  transform: var(--glow-transform) translate3d(-130px,-130px,0);
+  transform: var(--glow-transform) translate3d(-88px,-88px,0);
 }
-.ot-pointer-glow::after {
-  width: 100px; height: 100px;
-  background: radial-gradient(circle, transparent 22%, var(--glow-rim) 43%, var(--glow-rim2) 56%, transparent 70%);
-  transform: var(--glow-transform) translate3d(-50px,-50px,0);
+.ot-pointer-glow[data-kind="card"]::before { opacity: 1; will-change: transform; }
+@media (prefers-reduced-motion: no-preference) {
+  .ot-pointer-glow[data-follow]::before { transition: transform 140ms ease-out; }
 }
-.ot-pointer-glow[data-kind="card"]::before,
-.ot-pointer-glow[data-kind="rim"]::after { opacity: 1; will-change: transform; }
-/* The dashboard's static background already supplies the card tint. Avoid
-   rerasterizing the blur and shadow when the mouse crosses each stat card. */
+/* Keep the dashboard's static card tint and avoid rerasterizing the blur under the glow. */
 html[data-ot-dashboard] body main .card:not(#ot):not(#ot2) {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   background-color: var(--lg-tint-strong) !important;
   transition: none !important;
-}
-html[data-ot-dashboard] body main .card:not(#ot):not(#ot2):hover {
-  transform: none; box-shadow: var(--lg-rim), var(--lg-shadow) !important;
 }
 /* ---- 2. 滑动镜片 ---- */
 body [data-ot-lens]:not(#ot) { position: relative; isolation: isolate; }
@@ -655,20 +633,16 @@ body [data-ot-lens]:not(#ot)::before { content: ""; position: absolute; left: 0;
   background-color: var(--lg-tint-strong); background-image: var(--lg-sheen); box-shadow: var(--lg-rim), 0 4px 14px -6px rgba(40,20,90,.3); }
 :root.dark body [data-ot-lens]:not(#ot)::before { background-color: #2a2a32; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), 0 4px 14px -4px rgba(0,0,0,.6); }
 body [data-ot-lens] > *, body .sidebar-nav[data-ot-lens] .sidebar-link { position: relative; z-index: 1; }
-body [data-ot-lens-ready]:not(#ot)::before { transition: transform .46s var(--spring), width .46s var(--spring), height .46s var(--spring); }
-/* 选中项：离开时底色立刻消失，进入时等镜片到位（.42s）再出现；颜色值本身不变 */
-body [data-ot-lens-ready] > :is(button, .tab):not(#ot):not(#ot2) { transition: background-color 0s, box-shadow 0s, color .2s ease !important; }
-body [data-ot-lens-ready] > :is(.tab-active, [class~="bg-white"]):not(#ot):not(#ot2):not(#ot3) { transition: background-color 0s linear .42s, box-shadow 0s linear .42s, color .2s ease !important; background-image: none !important; }
+body [data-ot-lens-ready] > :is(.tab-active, [class~="bg-white"]):not(#ot):not(#ot2):not(#ot3) { background-image: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  body [data-ot-lens-ready]:not(#ot)::before { transition: transform var(--lens-duration) var(--lens-ease), width var(--lens-duration) var(--lens-ease), height var(--lens-duration) var(--lens-ease); }
+  /* 旧标签的底色立即消失；新标签等镜片到位再显示底色。 */
+  body [data-ot-lens-ready] > :is(button, .tab):not(#ot):not(#ot2) { transition: background-color 0s, box-shadow 0s, color .2s ease !important; }
+  body [data-ot-lens-ready] > :is(.tab-active, [class~="bg-white"]):not(#ot):not(#ot2):not(#ot3) { transition: background-color 0s linear var(--lens-duration), box-shadow 0s linear var(--lens-duration), color .2s ease !important; }
+}
 body .sidebar-nav[data-ot-lens-ready] :is(.sidebar-link-active, .sidebar-link-active:hover):not(#ot):not(#ot2) { background-color: transparent !important; background-image: none !important; box-shadow: none !important; }
 
-/* ---- 3. 极光：慢慢流动 ---- */
-html body::before { inset: -8% !important; }
-@keyframes ot-aurora-a { from { transform: translate3d(-2.2%, 1.4%, 0) scale(1); } to { transform: translate3d(2.2%, -1.8%, 0) scale(1.05); } }
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  html[data-ot-page] body::before { will-change: transform; animation: ot-aurora-a 34s ease-in-out infinite alternate; }
-}
-
-/* ---- 4. 玻璃开关和复选框 ---- */
+/* ---- 3. 玻璃开关和复选框 ---- */
 body button[role="switch"]:not(#ot) { box-shadow: inset 0 1px 3px rgba(40,20,90,.28), inset 0 0 0 1px rgba(255,255,255,.35), 0 1px 0 rgba(255,255,255,.65) !important; }
 body button[role="switch"][aria-checked="false"]:not(#ot) { background-color: color-mix(in srgb, var(--ink-3) 30%, transparent) !important; }
 body button[role="switch"][aria-checked="true"]:not(#ot) { background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,0) 55%), var(--brand-safe) !important; }
@@ -677,23 +651,18 @@ body button[role="switch"]:not(#ot) > span { background: linear-gradient(180deg,
 :root.dark body button[role="switch"]:not(#ot) { box-shadow: inset 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08) !important; }
 :root.dark body button[role="switch"][aria-checked="false"]:not(#ot) { background-color: rgba(255,255,255,.14) !important; }
 @media (prefers-reduced-motion: no-preference) {
-  body button[role="switch"]:not(#ot) > span { transition: transform .42s var(--spring), background-color .2s, opacity .2s !important; }
-  body button[role="switch"]:active:not(#ot) > span { --tw-scale-x: 1.22; --tw-scale-y: 1.08; opacity: .82; }
+  body button[role="switch"]:not(#ot) > span { transition: transform 180ms ease-out !important; }
 }
 body input[type="checkbox"]:not(#ot) { border-radius: 6px !important; box-shadow: inset 0 1px 2px rgba(40,20,90,.16), 0 1px 0 rgba(255,255,255,.7) !important; }
 body input[type="checkbox"]:checked:not(#ot) { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(30,10,80,.25), 0 2px 7px -1px rgba(122,60,240,.55) !important; }
 :root.dark body input[type="checkbox"]:not(:checked):not(#ot) { box-shadow: inset 0 1px 2px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.06) !important; }
-@media (prefers-reduced-motion: no-preference) {
-  body input[type="checkbox"]:not(#ot) { transition: transform .35s var(--spring), box-shadow .2s ease; }
-  body input[type="checkbox"]:active:not(#ot) { transform: scale(.86); transition-duration: .08s; }
-}
 
-/* ---- 5. 首页、登录页主视觉 ---- */
+/* ---- 4. 首页、登录页主视觉 ---- */
 :root[data-ot-page]:not(.dark) body::before { background:
-  radial-gradient(44vw 40vw at 82% 4%, rgba(138,77,255,.50), transparent 70%),
-  radial-gradient(38vw 36vw at 8% 30%, rgba(43,110,255,.40), transparent 70%),
-  radial-gradient(40vw 36vw at 74% 92%, rgba(255,77,154,.30), transparent 70%),
-  radial-gradient(30vw 28vw at 30% 98%, rgba(120,90,255,.30), transparent 70%),
+  radial-gradient(44vw 40vw at 82% 4%, rgba(138,77,255,.40), transparent 70%),
+  radial-gradient(38vw 36vw at 8% 30%, rgba(43,110,255,.34), transparent 70%),
+  radial-gradient(40vw 36vw at 74% 92%, rgba(255,77,154,.25), transparent 70%),
+  radial-gradient(30vw 28vw at 30% 98%, rgba(120,90,255,.25), transparent 70%),
   linear-gradient(rgba(70,40,150,.035) 1px, transparent 1px) 0 0 / 44px 44px,
   linear-gradient(90deg, rgba(70,40,150,.035) 1px, transparent 1px) 0 0 / 44px 44px, var(--bg) !important; }
 :root.dark[data-ot-page] body::before { background:
@@ -714,33 +683,15 @@ body input[type="checkbox"]:checked:not(#ot) { box-shadow: inset 0 1px 0 rgba(25
   :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); }
 }
 
-/* ---- 6. 按下时的液体鼓起 ---- */
-:root { --btn-press-img: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.16) 24%, rgba(255,255,255,0) 32%), var(--brand-safe); }
-@media (prefers-reduced-motion: no-preference) {
-  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot) {
-    transition: transform .52s cubic-bezier(.25, 1.9, .45, 1), box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease !important; }
-  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):hover { transform: scale(1.03); }
-  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):active { transform: scale(1.05, .9); transition-duration: .11s !important; }
-  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(:disabled):not(.switch):not([role="switch"]):not(#ot):not(#ot2):active { background: var(--btn-press-img) !important; }
-}
-
-/* ---- 7a. 进入页面时卡片依次淡入（只动 opacity，不产生变形） ---- */
-@keyframes ot-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: no-preference) {
-  body main :is(.card, .stat-card):not(:has(.fixed.inset-0)):not(#ot) { animation: ot-fade-in .45s ease-out backwards; }
-  body main .grid > :is(.card, .stat-card):nth-child(2) { animation-delay: .04s; } body main .grid > :is(.card, .stat-card):nth-child(3) { animation-delay: .08s; }
-  body main .grid > :is(.card, .stat-card):nth-child(4) { animation-delay: .12s; } body main .grid > :is(.card, .stat-card):nth-child(n+5) { animation-delay: .16s; }
-}
-/* ---- 7b. 输入框聚焦时一圈品牌色光晕 ---- */
+/* ---- 输入框的细焦点环 ---- */
 body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot):not(#ot2):focus {
-  box-shadow: 0 0 0 4px rgba(122,60,240,.16), 0 0 22px -4px rgba(122,60,240,.45), inset 0 1px 2px rgba(40,20,90,.08) !important; border-color: color-mix(in srgb, var(--accent) 70%, var(--ink)) !important; }
+  box-shadow: var(--ring), inset 0 1px 2px rgba(40,20,90,.08) !important; border-color: color-mix(in srgb, var(--accent) 70%, var(--ink)) !important; }
 
 /* ---- 降级 ---- */
 @media (max-width: 899px) {
   :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { background-color: color-mix(in srgb, var(--surface) 90%, transparent) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html body::before { animation: none !important; will-change: auto !important; }
   :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { background-color: var(--surface) !important; background-image: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   html:root.one-theme[class] body::before { background: var(--bg) !important; background-image: none !important; }
   html[data-ot-dashboard] body main .card:not(#ot):not(#ot2) { background-color: var(--surface) !important; }
@@ -754,5 +705,3 @@ body :is(.card, .card-glass, .glass, .stat-card, .group.rounded-2xl.border, .ter
 :root[data-ot-page="auth"]:not(.dark) body .card-glass.p-8 ~ div a:not(#ot) { color: #4325c9 !important; }
 /* 上游 .text-gradient（登录页站名）：深色下原紫渐变只有 2.87，改用和金额相同的安全渐变 */
 body .text-gradient:not(#ot) { background-image: var(--amount-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
-/* 滚动中暂停极光（theme.js 在滚动时给 html 加 data-ot-scrolling，停 400ms 后去掉） */
-:root[data-ot-scrolling] body::before { animation-play-state: paused !important; }

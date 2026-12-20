@@ -15,6 +15,13 @@ const duration = 3000
 const viewport = { width: 1440, height: 900 }
 const rowsExpected = 40
 const baselineLimit = 9
+const performanceThresholds = {
+  meanRatio: 1.2,
+  p95Ratio: 1.2,
+  maxMeanMs: baselineLimit,
+  maxScrollTravelDeltaPx: 1,
+  longTaskRule: '新版长任务中位数 <= 基线长任务中位数',
+}
 const user = { id: 1, username: 'demo', email: 'demo@example.test', role: 'admin', balance: 1288.5, concurrency: 5, status: 'active', allowed_groups: null }
 
 function quantile(values, q) {
@@ -136,6 +143,7 @@ async function once(browser, name, port, route, kind) {
 function report(data) {
   const fmt = n => n == null ? '—' : n.toFixed(2)
   const lines = [`Chrome ${data.browser}，1440×900，CPU ${data.rate} 倍降速。每格 ${data.runs} 个有效配对取中位数。`, '',
+    `门槛：平均帧比 ≤${data.thresholds?.meanRatio ?? 1.2}、p95 比 ≤${data.thresholds?.p95Ratio ?? 1.2}、任一边平均帧 >${data.thresholds?.maxMeanMs ?? 9}ms 的配对作废；新版长任务中位数不得超过基线。`,
     '| 页面 | 场景 | 版本 | 有效配对 | 行数 | 平均帧 ms | p95 ms | 平均比 | p95 比 | 样式 ms | 布局 ms | 样式加布局 ms | 布局次数 | 长任务 | 新增长任务 | 滚动距离 px | 结果 |',
     '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|']
   for (const r of data.rows) {
@@ -159,13 +167,15 @@ function report(data) {
       let valid = 0
       for (let attempt = 1; valid < runs && attempt <= attempts; attempt++) {
         const pair = []
-        let reason = ''
-        const baseline = await once(browser, ...targets[0], route, kind)
-        pair.push(baseline)
-        if (baseline.mean > baselineLimit) reason = '基线平均帧超过 9 ms'
-        if (!reason) for (const target of targets.slice(1)) pair.push(await once(browser, ...target, route, kind))
-        if (pair.some(r => r.errors.length || !r.frameCount)) reason = '页面错误或缺少帧样本'
-        if (kind === 'scroll' && pair.some(r => r.scrollTravel <= 1)) reason = '滚动未移动'
+        const order = attempt % 2 === 1 ? targets : [...targets].reverse()
+        for (const target of order) pair.push(await once(browser, ...target, route, kind))
+        const invalidReasons = []
+        for (const sample of pair) {
+          if (sample.errors.length || !sample.frameCount) invalidReasons.push(`${sample.name}: 页面错误或缺少帧样本`)
+          if (sample.mean > baselineLimit) invalidReasons.push(`${sample.name}: 平均帧超过 ${baselineLimit} ms`)
+          if (kind === 'scroll' && sample.scrollTravel <= 1) invalidReasons.push(`${sample.name}: 滚动未移动`)
+        }
+        const reason = invalidReasons.join('；')
         if (!reason) valid++
         for (const r of pair) {
           Object.assign(r, { attempt, accepted: !reason, reason })
@@ -186,7 +196,8 @@ function report(data) {
           summary.meanRatio = summary.mean / baseline.mean
           summary.p95Ratio = summary.p95 / baseline.p95
           summary.longTaskDelta = summary.longTasks - baseline.longTasks
-          summary.result = name === targets[0][0] ? '基线' : (summary.meanRatio <= 1.2 && summary.p95Ratio <= 1.2 ? '通过' : '未通过')
+          summary.longTaskPass = name === targets[0][0] || summary.longTasks <= baseline.longTasks
+          summary.result = name === targets[0][0] ? '基线' : (summary.meanRatio <= performanceThresholds.meanRatio && summary.p95Ratio <= performanceThresholds.p95Ratio && summary.longTaskPass ? '通过' : '未通过')
         } else summary.result = '有效样本不足'
         data.rows.push(summary)
       }
@@ -196,6 +207,9 @@ function report(data) {
     fs.writeFileSync(path.join(out, 'perf.md'), report(JSON.parse(fs.readFileSync(path.join(out, 'perf.json'), 'utf8'))))
     await browser.close()
   }
+  data.thresholds = performanceThresholds
+  save()
+  fs.writeFileSync(path.join(out, 'perf.md'), report(JSON.parse(fs.readFileSync(path.join(out, 'perf.json'), 'utf8'))))
   console.log(report(data))
   if (data.rows.some(r => !['基线', '通过'].includes(r.result))) process.exitCode = 1
 })().catch(error => { console.error(error); process.exitCode = 1 })

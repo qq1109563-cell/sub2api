@@ -4,6 +4,9 @@
 
 ## 构建与配色
 
+- [ ] 安装开关脚本到线上实际路径 `/usr/local/sbin/one-theme`，并设置实际域名 `ONE_THEME_SITE=one.088520.xyz`。脚本未设置 `ONE_THEME_SITE` 时会在改动任何状态前退出。
+- [ ] 为 systemd 配置 `EnvironmentFile=/etc/default/one-theme` 或在 unit 中配置 `Environment=ONE_THEME_SITE=one.088520.xyz`。
+
 - [ ] `cd frontend && pnpm build` 通过（包括多语言检查、类型检查和 Vite 构建）。
 - [ ] 用本地构建目录重算配色：`python one-theme/theme/gen_palette.py <dist目录> one-theme/theme/public/palette.css --force`。
 - [ ] 检查 `palette.css` 的头部构建签名已变化，确认未读取线上地址。

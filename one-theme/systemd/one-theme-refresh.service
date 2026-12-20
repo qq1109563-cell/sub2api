@@ -1,8 +1,10 @@
 [Unit]
-Description=one.jqai.si theme: regenerate palette.css when sub2api frontend changes
+Description=one-theme: regenerate palette.css when sub2api frontend changes
 After=docker.service network-online.target
 
 [Service]
 Type=oneshot
+# Set ONE_THEME_SITE in this file or use EnvironmentFile=/etc/default/one-theme.
+Environment=ONE_THEME_SITE=one.088520.xyz
 ExecStart=/usr/local/sbin/one-theme refresh
 Nice=15

@@ -26,6 +26,30 @@
     }
   }).observe(root, { attributes: true, attributeFilter: ["class"] });
 
+  /* 液态玻璃折射：只有 Chromium 支持 backdrop-filter:url(#svg)，其它浏览器不注入，CSS 自动是纯磨砂。
+     位移图只在四周一圈把背后内容往里拉（边缘折射），中间不动；自写，非参考站代码。 */
+  function liquidGlass() {
+    var brands = navigator.userAgentData && navigator.userAgentData.brands;
+    var chromium = brands ? brands.some(function (b) { return /Chromium/.test(b.brand); }) : /\bChrome\/\d+/.test(navigator.userAgent) && !/Firefox|FxiOS|CriOS/.test(navigator.userAgent);
+    if (!chromium || document.getElementById("ot-lg-svg")) return;
+    if (!document.body) { document.addEventListener("DOMContentLoaded", liquidGlass); return; }
+    var ns = "http://www.w3.org/2000/svg";
+    function el(tag, attrs, parent) { var n = document.createElementNS(ns, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+    function ramp(id, vertical, edge, hi) {
+      var g = vertical ? ' x2="0" y2="1"' : "";
+      return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none"><linearGradient id="' + id + '"' + g + '><stop offset="0" stop-color="#000"/><stop offset="' + edge + '" stop-color="' + hi.mid + '"/><stop offset="' + (1 - edge) + '" stop-color="' + hi.mid + '"/><stop offset="1" stop-color="' + hi.max + '"/></linearGradient><rect width="100" height="100" fill="url(#' + id + ')"/></svg>');
+    }
+    var svg = el("svg", { id: "ot-lg-svg", width: "0", height: "0", "aria-hidden": "true", focusable: "false", style: "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" });
+    var f = el("filter", { id: "ot-lg", x: "0", y: "0", width: "1", height: "1", primitiveUnits: "objectBoundingBox", "color-interpolation-filters": "sRGB" }, svg);
+    el("feImage", { href: ramp("x", false, 0.03, { mid: "#800000", max: "#ff0000" }), x: "0", y: "0", width: "1", height: "1", preserveAspectRatio: "none", result: "mx" }, f);
+    el("feImage", { href: ramp("y", true, 0.3, { mid: "#008000", max: "#00ff00" }), x: "0", y: "0", width: "1", height: "1", preserveAspectRatio: "none", result: "my" }, f);
+    el("feComposite", { "in": "mx", in2: "my", operator: "arithmetic", k2: "1", k3: "1", result: "m" }, f);
+    el("feDisplacementMap", { "in": "SourceGraphic", in2: "m", scale: "0.04", xChannelSelector: "R", yChannelSelector: "G" }, f);
+    document.body.appendChild(svg);
+    root.classList.add("ot-lg-svg");
+  }
+  liquidGlass();
+
   /* 金额覆盖只处理真实页面结构，避免扫描整页文本。 */
   function replacePrefix(el) {
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

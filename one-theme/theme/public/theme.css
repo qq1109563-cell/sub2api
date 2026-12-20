@@ -7,13 +7,13 @@
   --ot-p400: 156 130 255; --ot-p500: 106 69 255; --ot-p600: 90 54 240; --ot-p700: 74 42 204;
   --ot-p800: 60 34 166;  --ot-p900: 48 28 133;  --ot-p950: 30 17 84;
   --bg: #f4f4f1; --surface: #ffffff; --soft: #efefeb; --soft-2: #f8f8f6; --active: #ebebe6;
-  --ink: #17181c; --ink-2: #4a4c55; --ink-3: #8b8d96;
+  --ink: #17181c; --ink-2: #4a4c55; --ink-3: #5f616a;
   --line: #e4e4df; --line-2: #d3d3cc;
   --accent: #6a45ff; --accent-bg: #f1edff; --accent-h: #5a36f0;
   --grad: var(--accent);
   --ring: 0 0 0 3px rgba(10, 10, 11, .06);
   --pop: 0 12px 32px -12px rgba(10, 10, 11, .18), 0 2px 6px -2px rgba(10, 10, 11, .06);
-  --danger: #dc2626; --danger-line: #f3c4c4; --ok: #15803d; --ok-bg: #ecfdf3;
+  --danger: #dc2626; --danger-line: #f3c4c4; --ok: #166534; --ok-bg: #ecfdf3;
   --logo-grad: linear-gradient(105deg, #2b3bff 0%, #8a4dff 55%, #ff4d9a 100%);
   --btn-glass: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%), var(--logo-grad);
   --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,.10) 48%, rgba(255,255,255,.04) 52%), var(--logo-grad);
@@ -27,7 +27,7 @@
 }
 :root.dark {
   --bg: #0b0b0d; --surface: #141417; --soft: #1a1a1e; --soft-2: #17171a; --active: #1f1f24;
-  --ink: #f4f4f6; --ink-2: #b4b4bc; --ink-3: #7a7a84;
+  --ink: #f4f4f6; --ink-2: #b4b4bc; --ink-3: #a1a1ab;
   --line: #26262b; --line-2: #34343a;
   --accent: #a68bff; --accent-bg: rgba(138,77,255,.18); --accent-h: #b9a3ff; --grad: #8d73ff;
   --ring: 0 0 0 3px rgba(255, 255, 255, .08);
@@ -292,8 +292,8 @@ body .btn-primary:disabled:not(#ot):not(#ot2), body :is(.btn-primary, button[cla
 body .card p:is([class~="text-xl"], [class~="text-2xl"], [class~="text-3xl"]):is([class~="font-bold"], [class~="font-semibold"]):not(:has(*)):not(#ot) { background: none !important; -webkit-text-fill-color: var(--ink) !important; color: var(--ink) !important; width: auto; max-width: 100%; font-variant-numeric: tabular-nums; }
 body [data-ot-primary]:not(#ot):not(#ot2) { font-size: 20px !important; line-height: 1.5rem !important; font-variant-numeric: tabular-nums; max-width: 100% !important; }
 
-body [data-ot-primary]:not(#ot):not(#ot2):not(:has(*)) { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
-body [data-ot-primary]:not(#ot):not(#ot2) > span:first-child { background: var(--logo-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
+body [data-ot-primary]:not(#ot):not(#ot2):not(:has(*)) { background: var(--amount-grad, var(--logo-grad)) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
+body [data-ot-primary]:not(#ot):not(#ot2) > span:first-child { background: var(--amount-grad, var(--logo-grad)) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 body [data-ot-primary]:not(#ot):not(#ot2) > span:not(:first-child) { display: block !important; font-size: .875rem !important; line-height: 1.25rem !important; white-space: nowrap !important; }
 /* Long primary amounts use the 22px safety size at the existing desktop breakpoint. */
 @media (min-width: 1280px) {
@@ -305,7 +305,7 @@ body .card .stat-value:not(#ot) { width: auto; max-width: 100%; overflow: hidden
 body :is(.text-green-500, .text-green-600, .text-green-700, .text-emerald-500, .text-emerald-600, .text-emerald-700) { color: var(--ok) !important; }
 body :is(.text-red-500, .text-red-600, .text-red-700, .text-rose-500, .text-rose-600, .text-orange-500, .text-orange-600) { color: var(--danger) !important; }
 body :is(.text-yellow-500, .text-yellow-600, .text-amber-500, .text-amber-600) { color: var(--warn) !important; }
-body :is(.text-blue-500, .text-blue-600, .text-sky-500, .text-sky-600) { color: #2563eb !important; }
+body :is(.text-blue-500, .text-blue-600, .text-sky-500, .text-sky-600) { color: #1d4ed8 !important; }
 :root.dark body :is(.text-blue-500, .text-blue-600, .text-sky-500, .text-sky-600) { color: #93c5fd !important; }
 body :is(.text-purple-500, .text-purple-600, .text-violet-500, .text-violet-600, .text-fuchsia-500, .text-fuchsia-600) { color: var(--accent) !important; }
 body .stat-icon-warning, body .badge-warning:not(#ot), body .btn-warning:not(#ot) { color: var(--warn) !important; }
@@ -319,10 +319,161 @@ body .btn-warning:not(#ot) { border-color: var(--warn-line) !important; }
 body :is(.tabs, [class~="rounded-xl"][class~="bg-gray-100"]) { background: var(--soft) !important; }
 body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"]) { background: var(--surface) !important; color: var(--ink) !important; }
 :root.dark body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"]):not(#ot):not(#ot2) { background: var(--active) !important; color: var(--ink) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 3px rgba(0,0,0,.35) !important; }
-:root.dark body .badge-gray:not(#ot):not(#ot2) { background: color-mix(in srgb, var(--ink-3) 22%, var(--surface)) !important; color: var(--ink-2) !important; }
+:root.dark body .badge-gray:not(#ot):not(#ot2) { background: color-mix(in srgb, #7a7a84 22%, var(--surface)) !important; color: var(--ink-2) !important; }
 :root.dark body .badge-danger:not(#ot):not(#ot2) { background: color-mix(in srgb, var(--danger) 18%, var(--surface)) !important; }
 :root.dark body .badge-warning:not(#ot):not(#ot2) { background: color-mix(in srgb, var(--warn) 18%, var(--surface)) !important; }
 :root.dark body .badge-success:not(#ot):not(#ot2) { background: color-mix(in srgb, var(--ok) 18%, var(--surface)) !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; } }
 
 
+
+/* ================= v15 液态玻璃（Liquid Glass） =================
+   风格参考：Liquid Glass UI（https://liquidglass.onemorethink.dev ，MIT License，© 2026 Bilal Abdullah Gürşen）。
+   只借外观（磨砂+提饱和、顶部高光、亮边、大圆角、柔和投影、按下回弹、弹窗“升起”），
+   不复制其 WebGL 引擎、着色器或任何代码；这里全部是 CSS + 一个自写的 SVG 位移滤镜。
+   规则：
+   1. 品牌紫渐变保留；按钮和浅色金额用加深版 --brand-safe，保证白字/渐变字对比 ≥4.5:1。
+   2. 任何 .fixed.inset-0 的祖先都不许有 backdrop-filter / filter / transform（见“逃逸”规则），2FA 弹窗不被卡片困住。
+   3. 窄屏(<900)、prefers-reduced-transparency 退回实底；prefers-reduced-motion 不做动效；大表格卡片不模糊。
+   4. 折射只在 Chromium 顶栏上用（theme.js 注入 #ot-lg 并给 html 加 .ot-lg-svg），其它浏览器是纯磨砂。 */
+:root {
+  --brand-safe: linear-gradient(105deg, #2b3bff 0%, #7a3cf0 55%, #c8287f 100%);
+  --amount-grad: var(--brand-safe);
+  --lg-tint: rgba(255,255,255,.64); --lg-tint-strong: rgba(255,255,255,.86);
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 42%);
+  --lg-edge: rgba(23,24,28,.07);
+  --lg-rim: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.5), inset 0 -1px 0 rgba(23,24,28,.03);
+  --lg-rim-side: inset -1px 0 0 rgba(255,255,255,.7);
+  --lg-shadow: 0 1px 2px rgba(23,24,28,.04), 0 18px 40px -28px rgba(23,24,28,.32);
+  --lg-shadow-h: 0 1px 2px rgba(23,24,28,.05), 0 24px 46px -26px rgba(23,24,28,.38);
+  --lg-pop: 0 24px 60px -24px rgba(23,24,28,.30), 0 2px 8px -2px rgba(23,24,28,.08);
+  --lg-blur: blur(20px) saturate(170%); --lg-tint-menu: rgba(255,255,255,.92);
+  --lg-head-sheen: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0));
+  --lg-track: inset 0 1px 2px rgba(23,24,28,.07), inset 0 0 0 1px rgba(23,24,28,.03);
+}
+:root.dark {
+  --amount-grad: var(--logo-grad);
+  --lg-tint: rgba(26,26,32,.62); --lg-tint-strong: rgba(30,30,37,.88); --lg-tint-menu: rgba(30,30,37,.94);
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.065) 0%, rgba(255,255,255,0) 40%);
+  --lg-edge: rgba(255,255,255,.08);
+  --lg-rim: inset 0 1px 0 rgba(255,255,255,.11), inset 0 0 0 1px rgba(255,255,255,.035);
+  --lg-rim-side: inset -1px 0 0 rgba(255,255,255,.05);
+  --lg-shadow: 0 1px 2px rgba(0,0,0,.3), 0 22px 44px -26px rgba(0,0,0,.85);
+  --lg-shadow-h: 0 1px 2px rgba(0,0,0,.35), 0 26px 50px -24px rgba(0,0,0,.9);
+  --lg-pop: 0 28px 64px -24px rgba(0,0,0,.78), 0 2px 8px -2px rgba(0,0,0,.4);
+  --lg-head-sheen: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0));
+  --lg-track: inset 0 1px 2px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.03);
+  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.03) 46%, rgba(255,255,255,0) 54%), var(--brand-safe);
+  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.07) 46%, rgba(255,255,255,.02) 54%), var(--brand-safe);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -2px 3px rgba(20,5,50,.3), 0 10px 26px -10px rgba(122,60,240,.6);
+}
+:root:not(.dark) {
+  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.04) 46%, rgba(255,255,255,0) 54%), var(--brand-safe);
+  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.08) 46%, rgba(255,255,255,.02) 54%), var(--brand-safe);
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.12), inset 0 -2px 3px rgba(40,10,90,.22), 0 8px 20px -8px rgba(122,60,240,.55), 0 1px 2px rgba(40,10,90,.18);
+}
+
+/* 给玻璃一点可“透”的底色（参考站：清玻璃要有东西可折射） */
+html body::before { background: radial-gradient(60vw 42vw at 88% -6%, rgba(138,77,255,.11), transparent 70%),
+  radial-gradient(46vw 38vw at -6% 104%, rgba(255,77,154,.07), transparent 70%),
+  radial-gradient(40vw 30vw at 30% 38%, rgba(43,59,255,.035), transparent 70%), var(--bg) !important; }
+:root.dark body::before { background: radial-gradient(60vw 42vw at 88% -6%, rgba(138,77,255,.16), transparent 70%),
+  radial-gradient(46vw 38vw at -6% 104%, rgba(255,77,154,.08), transparent 70%), var(--bg) !important; }
+
+/* 卡片：磨砂 + 顶部高光 + 亮边 */
+body :is(.card, .card-glass, .glass, .stat-card):not(header):not(#ot) {
+  background-color: var(--lg-tint) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
+  border-radius: 20px !important; box-shadow: var(--lg-rim), var(--lg-shadow) !important; }
+body :is(.table-container, .table-wrapper):not(header):not(#ot) {
+  background-color: var(--lg-tint-strong) !important; background-image: none !important; border-color: var(--lg-edge) !important;
+  border-radius: 20px !important; box-shadow: var(--lg-rim), var(--lg-shadow) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+@media (min-width: 900px) {
+  body :is(.card, .card-glass, .glass, .stat-card):not(header):not(#ot) { -webkit-backdrop-filter: var(--lg-blur) !important; backdrop-filter: var(--lg-blur) !important; }
+  /* 大表格卡片：不做实时模糊（滚动时不用每帧重算），改用更实的玻璃底 */
+  body .card:has(table):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--lg-tint-strong) !important; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  body :is(.card, .stat-card):not(#ot):hover { box-shadow: var(--lg-rim), var(--lg-shadow-h) !important; }
+}
+
+/* 顶栏：与参考站顶栏同参数 blur(24px) saturate(1.5)，底部一条亮边 */
+body header:not(#ot) { background-color: color-mix(in srgb, var(--bg) 72%, transparent) !important; background-image: var(--lg-head-sheen) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important; backdrop-filter: blur(24px) saturate(150%) !important;
+  border-bottom: 1px solid var(--lg-edge) !important; box-shadow: inset 0 -1px 0 color-mix(in srgb, #fff 40%, transparent), 0 10px 26px -24px rgba(23,24,28,.35) !important; }
+:root.dark body header:not(#ot) { box-shadow: inset 0 -1px 0 rgba(255,255,255,.04), 0 10px 26px -20px rgba(0,0,0,.7) !important; }
+@media (min-width: 900px) and (prefers-reduced-transparency: no-preference) {
+  :root.ot-lg-svg body header:not(#ot) { -webkit-backdrop-filter: blur(24px) saturate(150%) url(#ot-lg) !important; backdrop-filter: blur(24px) saturate(150%) url(#ot-lg) !important; }
+}
+
+/* 侧边栏：面板本身不模糊（参考站：面板是普通元素，玻璃给控件），桌面半透 + 右侧亮边；激活项是玻璃胶囊 */
+@media (min-width: 1024px) {
+  body :is(.sidebar, aside):not(#ot) { background: color-mix(in srgb, var(--surface) 72%, transparent) !important; border-right-color: var(--lg-edge) !important; box-shadow: var(--lg-rim-side) !important; }
+}
+body :is(.sidebar-link-active, .sidebar-link-active:hover):not(#ot) { background-color: var(--lg-tint-strong) !important; background-image: var(--lg-sheen) !important;
+  box-shadow: var(--lg-rim), 0 4px 12px -6px rgba(23,24,28,.2) !important; }
+:root.dark body :is(.sidebar-link-active, .sidebar-link-active:hover):not(#ot) { background-color: #26262d !important; box-shadow: var(--lg-rim), 0 4px 14px -6px rgba(0,0,0,.6) !important; }
+
+/* 下拉 / 弹出层：最像参考站的“浮起玻璃” */
+body :is(.dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"]):not(#ot) {
+  background-color: var(--lg-tint-menu) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
+  border-radius: 16px !important; box-shadow: var(--lg-rim), var(--lg-pop) !important; }
+@media (min-width: 900px) {
+  body :is(.dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"]):not(#ot) {
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important; }
+}
+
+/* 弹窗：页面变暗等待，玻璃板升起（遮罩只变暗不模糊，否则遮罩成为 backdrop root，板子透不到页面） */
+body .modal-overlay:not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body .modal-content:not(#ot) { background-color: var(--lg-tint-strong) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
+  border-radius: 24px !important; box-shadow: var(--lg-rim), 0 30px 80px -30px rgba(10,10,11,.42) !important; }
+@media (min-width: 900px) {
+  body .modal-content:not(#ot) { -webkit-backdrop-filter: blur(28px) saturate(180%) !important; backdrop-filter: blur(28px) saturate(180%) !important; }
+}
+@keyframes ot-rise { from { opacity: 0; transform: translateY(10px) scale(.965); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  body .modal-content:not(:has(.fixed.inset-0)):not(#ot) { animation: ot-rise 280ms cubic-bezier(.2, .9, .3, 1.12) both; }
+}
+
+/* 按钮：主按钮保留紫渐变（加深版），加玻璃高光/内亮边；悬停微胀、按下回弹 */
+body .btn-secondary:not(#ot) { background-color: var(--lg-tint-strong) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
+  box-shadow: var(--lg-rim), 0 2px 6px -3px rgba(23,24,28,.16) !important; }
+body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(.switch):not([role="switch"]):not(#ot):not(#ot2) { text-shadow: none !important; }
+:root.dark body .btn-secondary:not(#ot) { background-color: #23232a !important; border-color: rgba(255,255,255,.1) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot) {
+    transition: transform 240ms cubic-bezier(.3, 1.6, .5, 1), box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease !important; }
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):hover { transform: scale(1.025); }
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):active { transform: scale(.97); transition-duration: 90ms !important; }
+}
+
+/* 标签页：凹下去的轨道 + 选中项是玻璃“镜片”（只加高光/阴影，不改底色，回归值保持） */
+body :is(.tabs, [class~="rounded-xl"][class~="bg-gray-100"]):not(#ot) { box-shadow: var(--lg-track) !important; }
+body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"]):not(#ot):not(#ot2):not(#ot3) { background-image: var(--lg-sheen) !important; }
+body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"]):not(#ot) { box-shadow: var(--lg-rim), 0 2px 8px -3px rgba(23,24,28,.22) !important; }
+:root.dark body :is(.tabs .tab-active, [class~="rounded-xl"][class~="bg-gray-100"] [class~="bg-white"]):not(#ot):not(#ot2):not(#ot3) { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.04), 0 2px 8px -2px rgba(0,0,0,.5) !important; }
+
+/* 输入框：轻微内凹 */
+body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot) { box-shadow: inset 0 1px 2px rgba(23,24,28,.05) !important; }
+:root.dark body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot) { box-shadow: inset 0 1px 2px rgba(0,0,0,.3) !important; }
+
+/* 窄屏：不做实时模糊，用实底，省电也更清楚 */
+@media (max-width: 899px) {
+  body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper):not(header):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--surface) !important; background-image: none !important; }
+  body :is(.dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"], .modal-content):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--surface) !important; }
+  body header:not(#ot) { background-color: color-mix(in srgb, var(--bg) 90%, transparent) !important; -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; }
+}
+/* 系统“减少透明度”：全部实底 */
+@media (prefers-reduced-transparency: reduce) {
+  body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper):not(header):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--surface) !important; background-image: none !important; }
+  body :is(.dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"], .modal-content, .sidebar, aside):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--surface) !important; background-image: none !important; }
+  body header:not(#ot) { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+
+/* 逃逸：任何含 .fixed.inset-0 的玻璃元素都去掉 backdrop-filter/filter/transform/动画，固定层相对视口铺满（放最后，两个 ID 压过上面所有规则） */
+body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper, .modal-content, .dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"], header, .btn):has(.fixed.inset-0):not(#ot):not(#ot2) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important; transform: none !important; animation: none !important; contain: none !important; }
+body :is(.card, .card-glass, .glass, .stat-card):has(.fixed.inset-0):not(#ot):not(#ot2) { background-color: var(--lg-tint-strong) !important; }
+/* 对比度补丁（实测 <4.5 的几处）：浅色危险徽章字加深；深色弹窗步骤圆点用中性底 */
+:root:not(.dark) body .badge-danger:not(#ot):not(#ot2) { color: #b91c1c !important; }
+:root.dark body .modal-content [class~="rounded-full"][class~="bg-gray-200"]:not(#ot) { background-color: var(--line-2) !important; }
+:root:not(.dark) body :is(.text-orange-500, .text-orange-600):not(#ot) { color: #c2410c !important; }

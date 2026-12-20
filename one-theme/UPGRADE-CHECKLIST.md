@@ -88,3 +88,19 @@ $m | ForEach-Object { Stop-Process -Id $_.Id -Force }
 ```
 
 输出 `measure.json`（原始数据）、`measure.md`（由 json 直接生成的表）和每格截图。合格标准：1280px 以上没有横向滚动，主金额 1 行、无截断，普通金额 30px、长金额 22px；1280px 以下与无主题对照一致。
+
+## 液态玻璃（v15）检查
+
+- 任何 `.fixed.inset-0` 的祖先都不能有 `backdrop-filter` / `filter` / `transform`。玻璃效果直接加在元素本身上，含固定层的元素由 theme.css 末尾的“逃逸”规则（两个 ID 优先级）清掉。新加玻璃选择器时，要同时加进逃逸规则的列表。
+- 宽度 <900px、`prefers-reduced-transparency: reduce` 时一律用实底；`prefers-reduced-motion: reduce` 时没有悬停放大和弹窗升起动画。含 `table` 的卡片不做实时模糊。
+- 折射（SVG 位移滤镜）只在 Chromium 的顶栏上用：theme.js 注入 `#ot-lg`，并给 html 加 `.ot-lg-svg`。其它浏览器是纯磨砂。
+- 对比度用真实像素测（全页文字隐藏后截图取背景，渐变字取最不利色标），要求每段文字的第 5 百分位都 ≥4.5:1：
+
+```powershell
+# 主题服务先在 4790 起好（见上一节）
+$env:CONTRAST_URL = 'http://127.0.0.1:4790'
+$env:CONTRAST_OUT = Join-Path $env:TEMP 'one-theme-contrast'
+node one-theme/scripts/review-contrast.cjs
+```
+
+输出 `contrast.json`（每段文字一条）和 `contrast.md`（按类别取最差的一段）。

@@ -54,28 +54,31 @@
   var mq = function (q) { return window.matchMedia ? window.matchMedia(q) : { matches: false }; };
   var finePointer = mq("(hover: hover) and (pointer: fine)");
   var calm = mq("(prefers-reduced-motion: reduce)");
+  if (calm.addEventListener) calm.addEventListener("change", function () { scheduleLens(); });
 
   /* 1. 鼠标高光：rAF 节流，只更新鼠标下面那一个元素；触屏、含表格的大卡片不启用。 */
   var GLOW = ".btn-primary, .btn-secondary, button[class*='bg-primary-500'], button[class*='bg-primary-600'], a[class*='bg-primary-500'], a[class*='bg-primary-600'], a[class*='from-primary'], .card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window, [data-ot-lens]:not(.sidebar-nav)";
-  var glowEl = null, glowTarget = null, glowCandidate = null, glowRect = null, gx = 0, gy = 0, glowQueued = false, glowLastAt = 0, glowSkip = new WeakMap(), interactionTimer = 0;
+  var glowEl = null, glowTarget = null, glowCandidate = null, glowRect = null, gx = 0, gy = 0, glowQueued = false, glowSkip = new WeakMap();
   function setGlow(el) {
     if (el === glowEl) return;
+    var nextRect = el ? el.getBoundingClientRect() : null;
     if (glowEl) glowEl.removeAttribute("data-ot-glow");
     glowEl = el;
-    glowRect = el ? el.getBoundingClientRect() : null;
+    glowRect = nextRect;
     if (el) el.setAttribute("data-ot-glow", "");
   }
   function applyGlow() {
     glowQueued = false;
-    var now = performance.now();
-    if (now - glowLastAt < 32) return;
-    glowLastAt = now;
     /* closest 在事件阶段完成，rAF 阶段只更新当前元素的 CSS 变量。 */
     var el = glowCandidate;
     if (el) {
-      /* 含表格的大卡片、含固定层的元素不发光；结果按元素缓存，避免每帧查子树 */
+      /* 含表格的大卡片、含固定层的元素不发光。只缓存需要跳过的元素，异步填充表格时不会留下错误的 0。 */
       var skip = glowSkip.get(el);
-      if (skip === undefined || skip === 2) { skip = el.querySelector("table") ? 1 : el.querySelector(".fixed.inset-0") ? 2 : 0; glowSkip.set(el, skip); }
+      if (skip === undefined) {
+        if (el.querySelector("table")) { skip = 1; glowSkip.set(el, skip); }
+        else if (el.querySelector(".fixed.inset-0")) { skip = 2; glowSkip.set(el, skip); }
+        else skip = 0;
+      }
       if (skip || el.disabled) el = null;
     }
     setGlow(el);
@@ -85,10 +88,12 @@
   }
   document.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse" || !finePointer.matches) return;
+    if (e.target && e.target.closest && e.target.closest("table, .table-wrapper")) {
+      glowCandidate = null;
+      if (glowEl) setGlow(null);
+      return;
+    }
     gx = e.clientX; gy = e.clientY; glowTarget = e.target; glowCandidate = e.target && e.target.closest ? e.target.closest(GLOW) : null;
-    root.setAttribute("data-ot-interacting", "");
-    clearTimeout(interactionTimer);
-    interactionTimer = setTimeout(function () { root.removeAttribute("data-ot-interacting"); }, 450);
     if (!glowQueued) { glowQueued = true; requestAnimationFrame(applyGlow); }
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", function () { glowTarget = null; glowCandidate = null; setGlow(null); });
@@ -146,6 +151,11 @@
   new MutationObserver(function (records) {
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
+      if (r.type === "childList") {
+        var owner = r.target.nodeType === 1 && r.target.closest ? r.target.closest(GLOW) : null;
+        if (owner) glowSkip.delete(owner);
+        if (glowEl && (r.target === glowEl || glowEl.contains(r.target))) glowSkip.delete(glowEl);
+      }
       if (r.type === "attributes") { if (r.target.nodeType === 1 && r.target.matches(UI_ITEM)) { scheduleUi(); return; } continue; }
       for (var j = 0; j < r.addedNodes.length; j++) if (relevant(r.addedNodes[j])) { scheduleUi(); return; }
       for (var k = 0; k < r.removedNodes.length; k++) if (relevant(r.removedNodes[k])) { scheduleUi(); return; }

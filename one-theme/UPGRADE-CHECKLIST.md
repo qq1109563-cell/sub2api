@@ -4,8 +4,9 @@
 
 ## 构建与配色
 
-- [ ] 安装开关脚本到线上实际路径 `/usr/local/sbin/one-theme`，并设置实际域名 `ONE_THEME_SITE=one.088520.xyz`。脚本未设置 `ONE_THEME_SITE` 时会在改动任何状态前退出。
-- [ ] 为 systemd 配置 `EnvironmentFile=/etc/default/one-theme` 或在 unit 中配置 `Environment=ONE_THEME_SITE=one.088520.xyz`。
+- [ ] 从 `one-theme/` 运行 `install -m 755 scripts/one-theme /usr/local/sbin/one-theme`。现网域名为 `one.088520.xyz`，其他站点换成自己的域名。
+- [ ] 在服务读取的 `/etc/default/one-theme` 写入 `ONE_THEME_SITE=one.088520.xyz`，再运行 `systemctl daemon-reload && systemctl enable --now one-theme-refresh.timer`。
+- [ ] 用 `ONE_THEME_SITE=one.088520.xyz /usr/local/sbin/one-theme status` 核对当前状态。未设置 `ONE_THEME_SITE` 时，脚本会给出提示并在修改任何状态前退出。
 
 - [ ] `cd frontend && pnpm build` 通过（包括多语言检查、类型检查和 Vite 构建）。
 - [ ] 用本地构建目录重算配色：`python one-theme/theme/gen_palette.py <dist目录> one-theme/theme/public/palette.css --force`。

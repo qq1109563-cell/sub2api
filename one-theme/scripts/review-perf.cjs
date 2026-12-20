@@ -10,7 +10,7 @@ const rate = Number(process.env.PERF_RATE || 4)
 const mode = process.env.PERF_MODE || 'light'
 const pages = JSON.parse(process.env.PERF_PAGES || '["/dashboard","/admin/accounts"]')
 const kinds = JSON.parse(process.env.PERF_KINDS || '["scroll","mouse"]')
-const attempts = 6
+const attempts = Number(process.env.PERF_MAX_ATTEMPTS || Math.max(runs * 3, 9))
 const duration = 3000
 const viewport = { width: 1440, height: 900 }
 const rowsExpected = 40
@@ -19,7 +19,7 @@ const performanceThresholds = {
   meanRatio: 1.2,
   p95Ratio: 1.2,
   maxMeanMs: baselineLimit,
-  maxScrollTravelDeltaPx: 1,
+  minScrollTravelPx: 1,
   longTaskRule: '新版长任务中位数 <= 基线长任务中位数',
 }
 const user = { id: 1, username: 'demo', email: 'demo@example.test', role: 'admin', balance: 1288.5, concurrency: 5, status: 'active', allowed_groups: null }
@@ -158,8 +158,14 @@ function report(data) {
 }
 
 ;(async () => {
+  if (!Number.isInteger(runs) || runs < 1 || !Number.isInteger(attempts) || attempts < runs) {
+    throw Error('PERF_RUNS must be a positive integer and PERF_MAX_ATTEMPTS must be at least PERF_RUNS')
+  }
+  if (targets.length !== 2 || targets[0][0] === targets[1][0] || targets[0][1] === targets[1][1]) {
+    throw Error('PERF_TARGETS must identify a baseline and a candidate with distinct labels and ports')
+  }
   const browser = await chromium.launch({ executablePath: process.env.CHROME_EXE || undefined })
-  const data = { browser: browser.version(), rate, runs, mode, duration, targets, pages, kinds, raw: [], rows: [] }
+  const data = { browser: browser.version(), rate, runs, attempts, mode, duration, targets, pages, kinds, thresholds: performanceThresholds, raw: [], rows: [] }
   fs.mkdirSync(out, { recursive: true })
   const save = () => fs.writeFileSync(path.join(out, 'perf.json'), JSON.stringify(data, null, 2))
   try {
@@ -173,7 +179,7 @@ function report(data) {
         for (const sample of pair) {
           if (sample.errors.length || !sample.frameCount) invalidReasons.push(`${sample.name}: 页面错误或缺少帧样本`)
           if (sample.mean > baselineLimit) invalidReasons.push(`${sample.name}: 平均帧超过 ${baselineLimit} ms`)
-          if (kind === 'scroll' && sample.scrollTravel <= 1) invalidReasons.push(`${sample.name}: 滚动未移动`)
+          if (kind === 'scroll' && sample.scrollTravel <= performanceThresholds.minScrollTravelPx) invalidReasons.push(`${sample.name}: 滚动未移动`)
         }
         const reason = invalidReasons.join('；')
         if (!reason) valid++
@@ -207,9 +213,6 @@ function report(data) {
     fs.writeFileSync(path.join(out, 'perf.md'), report(JSON.parse(fs.readFileSync(path.join(out, 'perf.json'), 'utf8'))))
     await browser.close()
   }
-  data.thresholds = performanceThresholds
-  save()
-  fs.writeFileSync(path.join(out, 'perf.md'), report(JSON.parse(fs.readFileSync(path.join(out, 'perf.json'), 'utf8'))))
   console.log(report(data))
   if (data.rows.some(r => !['基线', '通过'].includes(r.result))) process.exitCode = 1
 })().catch(error => { console.error(error); process.exitCode = 1 })

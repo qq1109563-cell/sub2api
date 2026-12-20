@@ -28,14 +28,14 @@ install -m 755 scripts/one-theme /usr/local/sbin/one-theme
 cp nginx/one-theme-*.conf /etc/nginx/snippets/
 cp systemd/one-theme-refresh.* /etc/systemd/system/
 
-# 2. 为实际站点设置环境变量。示例站点为 one.088520.xyz
+# 2. 写入 systemd 服务读取的站点配置。当前线上域名为 one.088520.xyz，其他站点换成自己的域名。
 cat >/etc/default/one-theme <<'EOF'
 ONE_THEME_SITE=one.088520.xyz
 EOF
 export ONE_THEME_SITE=one.088520.xyz
 ```
 
-3. 改你网站的 nginx 配置，在 443 的 `server { }` 里加两行：
+3. 在站点的 443 `server` 块中加入下列主题配置，并使用实际域名。
 
 ```nginx
 server {
@@ -56,10 +56,10 @@ server {
 
 ```bash
 # 4. 生成配色、打开定时器、重载 nginx
-ONE_THEME_SITE=one.088520.xyz python3 /opt/one-theme/gen_palette.py http://127.0.0.1:8080 /opt/one-theme/public/palette.css --force
+/usr/local/sbin/one-theme refresh --force
 systemctl daemon-reload && systemctl enable --now one-theme-refresh.timer
 nginx -t && systemctl reload nginx
-ONE_THEME_SITE=one.088520.xyz one-theme status
+/usr/local/sbin/one-theme status
 ```
 
 ## 常用命令

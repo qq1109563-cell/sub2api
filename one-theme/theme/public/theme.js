@@ -50,6 +50,120 @@
   }
   liquidGlass();
 
+  /* v17 动效。都只写 CSS 变量和 data 属性，不改组件结构；减少动效时不开镜片动画。 */
+  var mq = function (q) { return window.matchMedia ? window.matchMedia(q) : { matches: false }; };
+  var finePointer = mq("(hover: hover) and (pointer: fine)");
+  var calm = mq("(prefers-reduced-motion: reduce)");
+
+  /* 1. 鼠标高光：rAF 节流，只更新鼠标下面那一个元素；触屏、含表格的大卡片不启用。 */
+  var GLOW = ".btn-primary, .btn-secondary, button[class*='bg-primary-500'], button[class*='bg-primary-600'], a[class*='bg-primary-500'], a[class*='bg-primary-600'], a[class*='from-primary'], .card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window, [data-ot-lens]:not(.sidebar-nav)";
+  var glowEl = null, glowTarget = null, glowCandidate = null, glowRect = null, gx = 0, gy = 0, glowQueued = false, glowLastAt = 0, glowSkip = new WeakMap(), interactionTimer = 0;
+  function setGlow(el) {
+    if (el === glowEl) return;
+    if (glowEl) glowEl.removeAttribute("data-ot-glow");
+    glowEl = el;
+    glowRect = el ? el.getBoundingClientRect() : null;
+    if (el) el.setAttribute("data-ot-glow", "");
+  }
+  function applyGlow() {
+    glowQueued = false;
+    var now = performance.now();
+    if (now - glowLastAt < 32) return;
+    glowLastAt = now;
+    /* closest 在事件阶段完成，rAF 阶段只更新当前元素的 CSS 变量。 */
+    var el = glowCandidate;
+    if (el) {
+      /* 含表格的大卡片、含固定层的元素不发光；结果按元素缓存，避免每帧查子树 */
+      var skip = glowSkip.get(el);
+      if (skip === undefined || skip === 2) { skip = el.querySelector("table") ? 1 : el.querySelector(".fixed.inset-0") ? 2 : 0; glowSkip.set(el, skip); }
+      if (skip || el.disabled) el = null;
+    }
+    setGlow(el);
+    if (!el) return;
+    if (!glowRect) glowRect = el.getBoundingClientRect();
+    el.style.setProperty("--glow-transform", "translate3d(" + Math.round(gx - glowRect.left) + "px," + Math.round(gy - glowRect.top) + "px,0)");
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || !finePointer.matches) return;
+    gx = e.clientX; gy = e.clientY; glowTarget = e.target; glowCandidate = e.target && e.target.closest ? e.target.closest(GLOW) : null;
+    root.setAttribute("data-ot-interacting", "");
+    clearTimeout(interactionTimer);
+    interactionTimer = setTimeout(function () { root.removeAttribute("data-ot-interacting"); }, 450);
+    if (!glowQueued) { glowQueued = true; requestAnimationFrame(applyGlow); }
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", function () { glowTarget = null; glowCandidate = null; setGlow(null); });
+
+  /* 2. 滑动镜片：标签页、购买页切换、侧边栏选中项。 */
+  var LENS = [
+    [".sidebar-nav", ".sidebar-link-active"],
+    [".tabs", ".tab-active"],
+    ["[class~='rounded-xl'][class~='bg-gray-100'][class~='p-1']", ":scope > [class~='bg-white']"]
+  ];
+  function placeLens(box, act) {
+    var b = box.getBoundingClientRect(), a = act.getBoundingClientRect();
+    box.style.setProperty("--lx", Math.round(a.left - b.left - box.clientLeft + box.scrollLeft) + "px");
+    box.style.setProperty("--ly", Math.round(a.top - b.top - box.clientTop + box.scrollTop) + "px");
+    box.style.setProperty("--lw", Math.round(a.width) + "px");
+    box.style.setProperty("--lh", Math.round(a.height) + "px");
+    if (!box.hasAttribute("data-ot-lens")) {
+      box.setAttribute("data-ot-lens", "");
+      if (!calm.matches) requestAnimationFrame(function () { requestAnimationFrame(function () { box.setAttribute("data-ot-lens-ready", ""); }); });
+    }
+  }
+  function updateLenses() {
+    lensQueued = false;
+    for (var i = 0; i < LENS.length; i++) {
+      var boxes = document.querySelectorAll(LENS[i][0]);
+      for (var j = 0; j < boxes.length; j++) {
+        var box = boxes[j], act = box.querySelector(LENS[i][1]);
+        if (act && act.offsetWidth && !box.querySelector(".fixed.inset-0")) placeLens(box, act);
+        else if (box.hasAttribute("data-ot-lens")) { box.removeAttribute("data-ot-lens"); box.removeAttribute("data-ot-lens-ready"); }
+      }
+    }
+  }
+  var lensQueued = false;
+  function scheduleLens() { if (!lensQueued) { lensQueued = true; requestAnimationFrame(updateLenses); } }
+
+  /* 5. 首页 / 登录页：给 html 标记，CSS 用它加强光斑和主卡片。 */
+  function markPage() {
+    var page = document.querySelector("h1[class*='lg:text-6xl']") ? "home" : document.querySelector(".card-glass.p-8") ? "auth" : "";
+    if (page) { if (root.getAttribute("data-ot-page") !== page) root.setAttribute("data-ot-page", page); }
+    else if (root.hasAttribute("data-ot-page")) root.removeAttribute("data-ot-page");
+  }
+  var uiQueued = false;
+  function scheduleUi() {
+    if (uiQueued) return;
+    uiQueued = true;
+    requestAnimationFrame(function () { uiQueued = false; markPage(); updateLenses(); });
+    /* 侧边栏收起/展开有 300ms 宽度动画，结束后再量一次 */
+    setTimeout(scheduleLens, 360);
+  }
+  /* 只对相关节点反应：class 变化只看选中项本身，新增节点只看里面有没有镜片容器或页面标志。
+     提示框、表格行这类无关变动直接跳过，不做任何布局读取。 */
+  var UI_ITEM = ".sidebar-link, .tab, [class~='bg-gray-100'] > button, aside, .sidebar-nav";
+  var UI_BOX = ".sidebar-nav, .tabs, [class~='rounded-xl'][class~='bg-gray-100'][class~='p-1'], h1, .card-glass";
+  function relevant(n) { return n.nodeType === 1 && (n.matches(UI_BOX) || !!n.querySelector(UI_BOX)); }
+  new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (r.type === "attributes") { if (r.target.nodeType === 1 && r.target.matches(UI_ITEM)) { scheduleUi(); return; } continue; }
+      for (var j = 0; j < r.addedNodes.length; j++) if (relevant(r.addedNodes[j])) { scheduleUi(); return; }
+      for (var k = 0; k < r.removedNodes.length; k++) if (relevant(r.removedNodes[k])) { scheduleUi(); return; }
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+
+  /* 3. 滚动时暂停极光：页面静止时背后的玻璃才不用每帧重算模糊。用 data 属性，不触发上面的 class 监听。 */
+  var scrollTimer = 0;
+  document.addEventListener("scroll", function () {
+    glowRect = null;
+    if (!scrollTimer) root.setAttribute("data-ot-scrolling", "");
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { scrollTimer = 0; root.removeAttribute("data-ot-scrolling"); }, 400);
+  }, { passive: true, capture: true });
+  window.addEventListener("resize", scheduleLens, { passive: true });
+  window.addEventListener("resize", function () { glowRect = null; }, { passive: true });
+  scheduleUi();
+
   /* 金额覆盖只处理真实页面结构，避免扫描整页文本。 */
   function replacePrefix(el) {
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

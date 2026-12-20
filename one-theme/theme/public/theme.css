@@ -606,3 +606,146 @@ body textarea:not(#ot) { border-radius: 18px !important; background-color: var(-
   body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot) { background-color: var(--surface) !important; }
   :root body::before { background: var(--bg) !important; }
 }
+
+/* ================= v17 会动的液态玻璃 =================
+   1 鼠标高光：theme.js 只给鼠标下那一个元素写 --gx/--gy（注册为不继承，避免整棵子树重算样式），
+     ::before 是内部柔光（在文字下面），::after 只点亮边框一圈（不压文字，所以不影响白字对比度）。
+   2 滑动镜片：容器 ::before 画一块玻璃胶囊，theme.js 写 --lx/--ly/--lw/--lh，弹簧曲线滑过去；
+     选中项自己的底色延迟到镜片到位才出现（回归里量的颜色不变）。
+   3 极光：body::before / body::after 只动 transform 和 opacity，独立合成层，周期 34s / 46s。
+   所有装饰都是伪元素，不是任何 .fixed.inset-0 的祖先；含 .fixed.inset-0 的元素一律关掉（见最后的逃逸补充）。 */
+@property --gx { syntax: '<length>'; inherits: false; initial-value: -999px; }
+@property --gy { syntax: '<length>'; inherits: false; initial-value: -999px; }
+@property --lx { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --ly { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --lw { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --lh { syntax: '<length>'; inherits: false; initial-value: 0px; }
+:root:not(.dark) { --glow-in: rgba(255,255,255,.55); --glow-rim: rgba(255,255,255,1); --glow-rim2: rgba(160,120,255,.55); --spring: cubic-bezier(.32, 1.22, .5, 1); }
+:root.dark { --glow-in: rgba(190,170,255,.09); --glow-rim: rgba(255,255,255,.75); --glow-rim2: rgba(166,120,255,.6); --spring: cubic-bezier(.32, 1.22, .5, 1); }
+
+/* ---- 1. 鼠标高光 ---- */
+body :is(.card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window):not(.sticky):not(.fixed):not(.absolute):not(:has(table)):not(#ot) { position: relative; isolation: isolate; }
+body :is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):not(.absolute):not(.fixed):not(.switch):not([role="switch"]):not(#ot) { position: relative; isolation: isolate; }
+body [data-ot-glow]:is(.card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn-secondary)::before {
+  content: ""; position: absolute; left: 0; top: 0; z-index: -1; width: 260px; height: 260px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at center, var(--glow-in), transparent 65%); transform: var(--glow-transform, translate3d(-999px,-999px,0)) translate3d(-130px,-130px,0); will-change: transform; }
+body [data-ot-glow]:is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], [data-ot-lens])::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, transparent 54%, var(--glow-rim) 60%, var(--glow-rim2) 67%, transparent 76%);
+  transform: var(--glow-transform, translate3d(-999px,-999px,0)) translate3d(-75px,-75px,0); will-change: transform; }
+/* 仪表盘高频鼠标移动时保留卡片内部柔光，暂停卡片边缘绘制，避免大面积重绘。 */
+:root[data-ot-interacting] body [data-ot-glow]:is(.card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window)::before { opacity: .72; }
+
+/* ---- 2. 滑动镜片 ---- */
+body [data-ot-lens]:not(#ot) { position: relative; isolation: isolate; }
+body [data-ot-lens]:not(#ot)::before { content: ""; position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; --lx: inherit; --ly: inherit; --lw: inherit; --lh: inherit;
+  width: var(--lw); height: var(--lh); transform: translate3d(var(--lx), var(--ly), 0); border-radius: 10px;
+  background-color: var(--lg-tint-strong); background-image: var(--lg-sheen); box-shadow: var(--lg-rim), 0 4px 14px -6px rgba(40,20,90,.3); }
+:root.dark body [data-ot-lens]:not(#ot)::before { background-color: #2a2a32; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), 0 4px 14px -4px rgba(0,0,0,.6); }
+body [data-ot-lens] > *, body .sidebar-nav[data-ot-lens] .sidebar-link { position: relative; z-index: 1; }
+body [data-ot-lens-ready]:not(#ot)::before { transition: transform .46s var(--spring), width .46s var(--spring), height .46s var(--spring); }
+/* 选中项：离开时底色立刻消失，进入时等镜片到位（.42s）再出现；颜色值本身不变 */
+body [data-ot-lens-ready] > :is(button, .tab):not(#ot):not(#ot2) { transition: background-color 0s, box-shadow 0s, color .2s ease !important; }
+body [data-ot-lens-ready] > :is(.tab-active, [class~="bg-white"]):not(#ot):not(#ot2):not(#ot3) { transition: background-color 0s linear .42s, box-shadow 0s linear .42s, color .2s ease !important; background-image: none !important; }
+body .sidebar-nav[data-ot-lens-ready] :is(.sidebar-link-active, .sidebar-link-active:hover):not(#ot):not(#ot2) { background-color: transparent !important; background-image: none !important; box-shadow: none !important; }
+
+/* ---- 3. 极光：慢慢流动 ---- */
+html body::before { inset: -8% !important; }
+html body::after { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none; opacity: .75;
+  background: radial-gradient(30vw 26vw at 60% 40%, rgba(43,110,255,.16), transparent 70%), radial-gradient(26vw 24vw at 22% 78%, rgba(255,77,154,.14), transparent 70%); }
+:root.dark body::after { background: radial-gradient(30vw 26vw at 60% 40%, rgba(43,110,255,.12), transparent 70%), radial-gradient(26vw 24vw at 22% 78%, rgba(255,77,154,.10), transparent 70%); }
+@keyframes ot-aurora-a { from { transform: translate3d(-2.2%, 1.4%, 0) scale(1); } to { transform: translate3d(2.2%, -1.8%, 0) scale(1.05); } }
+@keyframes ot-aurora-b { 0% { transform: translate3d(3%, -2%, 0) scale(1.04); opacity: .55; } 50% { opacity: .9; } 100% { transform: translate3d(-3%, 2.5%, 0) scale(1); opacity: .6; } }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  html body::before { will-change: transform; animation: ot-aurora-a 34s ease-in-out infinite alternate; }
+  html body::after { will-change: transform, opacity; animation: ot-aurora-b 46s ease-in-out infinite alternate; }
+}
+
+/* ---- 4. 玻璃开关和复选框 ---- */
+body button[role="switch"]:not(#ot) { box-shadow: inset 0 1px 3px rgba(40,20,90,.28), inset 0 0 0 1px rgba(255,255,255,.35), 0 1px 0 rgba(255,255,255,.65) !important; }
+body button[role="switch"][aria-checked="false"]:not(#ot) { background-color: color-mix(in srgb, var(--ink-3) 30%, transparent) !important; }
+body button[role="switch"][aria-checked="true"]:not(#ot) { background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,0) 55%), var(--brand-safe) !important; }
+body button[role="switch"]:not(#ot) > span { background: linear-gradient(180deg, #fff 0%, #f1eefc 100%) !important;
+  box-shadow: 0 2px 6px rgba(40,20,90,.35), inset 0 -1px 2px rgba(90,70,170,.22), inset 0 1px 0 #fff !important; }
+:root.dark body button[role="switch"]:not(#ot) { box-shadow: inset 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08) !important; }
+:root.dark body button[role="switch"][aria-checked="false"]:not(#ot) { background-color: rgba(255,255,255,.14) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  body button[role="switch"]:not(#ot) > span { transition: transform .42s var(--spring), background-color .2s, opacity .2s !important; }
+  body button[role="switch"]:active:not(#ot) > span { --tw-scale-x: 1.22; --tw-scale-y: 1.08; opacity: .82; }
+}
+body input[type="checkbox"]:not(#ot) { border-radius: 6px !important; box-shadow: inset 0 1px 2px rgba(40,20,90,.16), 0 1px 0 rgba(255,255,255,.7) !important; }
+body input[type="checkbox"]:checked:not(#ot) { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(30,10,80,.25), 0 2px 7px -1px rgba(122,60,240,.55) !important; }
+:root.dark body input[type="checkbox"]:not(:checked):not(#ot) { box-shadow: inset 0 1px 2px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.06) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  body input[type="checkbox"]:not(#ot) { transition: transform .35s var(--spring), box-shadow .2s ease; }
+  body input[type="checkbox"]:active:not(#ot) { transform: scale(.86); transition-duration: .08s; }
+}
+
+/* ---- 5. 首页、登录页主视觉 ---- */
+:root[data-ot-page]:not(.dark) body::before { background:
+  radial-gradient(44vw 40vw at 82% 4%, rgba(138,77,255,.50), transparent 70%),
+  radial-gradient(38vw 36vw at 8% 30%, rgba(43,110,255,.40), transparent 70%),
+  radial-gradient(40vw 36vw at 74% 92%, rgba(255,77,154,.30), transparent 70%),
+  radial-gradient(30vw 28vw at 30% 98%, rgba(120,90,255,.30), transparent 70%),
+  linear-gradient(rgba(70,40,150,.035) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, rgba(70,40,150,.035) 1px, transparent 1px) 0 0 / 44px 44px, var(--bg) !important; }
+:root.dark[data-ot-page] body::before { background:
+  radial-gradient(44vw 40vw at 82% 4%, rgba(138,77,255,.40), transparent 70%),
+  radial-gradient(38vw 36vw at 8% 30%, rgba(43,110,255,.30), transparent 70%),
+  radial-gradient(40vw 36vw at 74% 92%, rgba(255,77,154,.26), transparent 70%),
+  linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px) 0 0 / 44px 44px, var(--bg) !important; }
+/* 登录卡：大块玻璃 + 外圈亮边 + 紫色光晕 */
+:root[data-ot-page="auth"] body .card-glass.p-8:not(#ot):not(#ot2) { border-radius: 28px !important;
+  box-shadow: var(--lg-rim), var(--lg-ring), 0 40px 120px -36px rgba(122,60,240,.55) !important; }
+/* 首页：功能卡、终端卡改成玻璃 */
+:root body .group.rounded-2xl.border:not(#ot):not(#ot2) { background-color: var(--lg-tint) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
+  box-shadow: var(--lg-rim), var(--lg-shadow) !important; border-radius: 22px !important; }
+:root body .terminal-window.terminal-window.terminal-window:not(#ot) { background-color: var(--lg-tint) !important; background-image: var(--lg-sheen) !important; border-color: var(--lg-edge) !important;
+  border-radius: 24px !important; box-shadow: var(--lg-rim), var(--lg-ring), 0 40px 100px -40px rgba(122,60,240,.5) !important; }
+@media (min-width: 900px) {
+  :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); }
+}
+
+/* ---- 6. 按下时的液体鼓起 ---- */
+:root { --btn-press-img: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.16) 24%, rgba(255,255,255,0) 32%), var(--brand-safe); }
+@media (prefers-reduced-motion: no-preference) {
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot) {
+    transition: transform .52s cubic-bezier(.25, 1.9, .45, 1), box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease !important; }
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):hover { transform: scale(1.03); }
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"], .btn-secondary):not(:disabled):not(.switch):not([role="switch"]):not(:has(.fixed.inset-0)):not(#ot):active { transform: scale(1.05, .9); transition-duration: .11s !important; }
+  body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], button[class*="bg-primary-500"], button[class*="bg-primary-600"]):not(:disabled):not(.switch):not([role="switch"]):not(#ot):not(#ot2):active { background: var(--btn-press-img) !important; }
+}
+
+/* ---- 7a. 进入页面时卡片依次淡入（只动 opacity，不产生变形） ---- */
+@keyframes ot-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  body main :is(.card, .stat-card):not(:has(.fixed.inset-0)):not(#ot) { animation: ot-fade-in .45s ease-out both; }
+  body main .grid > :is(.card, .stat-card):nth-child(2) { animation-delay: .04s; } body main .grid > :is(.card, .stat-card):nth-child(3) { animation-delay: .08s; }
+  body main .grid > :is(.card, .stat-card):nth-child(4) { animation-delay: .12s; } body main .grid > :is(.card, .stat-card):nth-child(n+5) { animation-delay: .16s; }
+}
+/* ---- 7b. 输入框聚焦时一圈品牌色光晕 ---- */
+body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot):not(#ot2):focus {
+  box-shadow: 0 0 0 4px rgba(122,60,240,.16), 0 0 22px -4px rgba(122,60,240,.45), inset 0 1px 2px rgba(40,20,90,.08) !important; border-color: color-mix(in srgb, var(--accent) 70%, var(--ink)) !important; }
+
+/* ---- 降级 ---- */
+@media (max-width: 899px) {
+  :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { background-color: color-mix(in srgb, var(--surface) 90%, transparent) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html body::after { display: none !important; }
+  :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { background-color: var(--surface) !important; background-image: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root body::before, :root[data-ot-page] body::before { background: var(--bg) !important; }
+}
+/* ---- 逃逸补充：含固定层的元素不要装饰、不要隔离、不要动画 ---- */
+body :is(.card, .card-glass, .glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn, [data-ot-lens]):has(.fixed.inset-0):not(#ot):not(#ot2) { isolation: auto !important; animation: none !important; }
+body :is(.card, .card-glass, .glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn, [data-ot-lens]):has(.fixed.inset-0):not(#ot):not(#ot2)::before,
+body :is(.card, .card-glass, .glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn, [data-ot-lens]):has(.fixed.inset-0):not(#ot):not(#ot2)::after { display: none !important; }
+/* 登录页卡片下方的文字直接落在更浓的光斑上：加深一级，链接用深紫（实测 4.14/4.24 → 见报告） */
+:root[data-ot-page="auth"] body .card-glass.p-8 ~ div :not(a):not(#ot) { color: var(--ink-2) !important; }
+:root[data-ot-page="auth"]:not(.dark) body .card-glass.p-8 ~ div a:not(#ot) { color: #4325c9 !important; }
+/* 上游 .text-gradient（登录页站名）：深色下原紫渐变只有 2.87，改用和金额相同的安全渐变 */
+body .text-gradient:not(#ot) { background-image: var(--amount-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
+/* 滚动中暂停极光（theme.js 在滚动时给 html 加 data-ot-scrolling，停 400ms 后去掉） */
+:root[data-ot-scrolling] body::before, :root[data-ot-scrolling] body::after { animation-play-state: paused !important; }
+:root[data-ot-interacting] body::before, :root[data-ot-interacting] body::after { animation-play-state: paused !important; }

@@ -1,7 +1,8 @@
 // 玻璃上文字对比度实测：先记下每段文字的颜色和位置，再把全页文字隐藏截图，拿文字背后的真实像素算 WCAG 对比度。
 // 用法：CONTRAST_URL=http://127.0.0.1:4780 CONTRAST_OUT=<目录> node one-theme/scripts/review-contrast.cjs
 // 输出 contrast.json（每段文字一条）和 contrast.md（按类别汇总，worst = 背景像素第 5 百分位那一档）。
-// 渐变字取渐变里最不利的那个色标；禁用控件（WCAG 豁免）跳过。
+// 渐变字（任何 background-clip:text 的元素）取渐变里最不利的那个色标，截背景前先去掉它的渐变；禁用控件（WCAG 豁免）跳过。
+// 另外量：鼠标停在卡片上的高光状态、未登录的登录页和首页。
 const fs = require('fs')
 const path = require('path')
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core')
@@ -12,7 +13,7 @@ fs.mkdirSync(OUT, { recursive: true })
 const user = { id: 1, username: 'demo', email: 'demo@example.test', role: 'admin', balance: 1288.5, concurrency: 5, status: 'active', allowed_groups: null }
 
 const HIDE = `html body *:not(#z1):not(#z2):not(#z3):not(#z4), html body *:not(#z1):not(#z2):not(#z3):not(#z4)::before, html body *:not(#z1):not(#z2):not(#z3):not(#z4)::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; }
-html body [data-ot-primary]:not(#z1):not(#z2):not(#z3):not(#z4), html body [data-ot-primary]:not(#z1):not(#z2):not(#z3):not(#z4) * { background-image: none !important; } svg, img { visibility: hidden !important; } ::placeholder { color: transparent !important; }`
+html body :is([data-ot-primary], [data-ct-grad]):not(#z1):not(#z2):not(#z3):not(#z4), html body :is([data-ot-primary], [data-ct-grad]):not(#z1):not(#z2):not(#z3):not(#z4) * { background-image: none !important; } svg, img { visibility: hidden !important; } ::placeholder { color: transparent !important; }`
 
 // 在页面里收集：root 选择器下所有带自身文字的可见元素
 function collect([cat, rootSel, skipSel]) {
@@ -38,7 +39,7 @@ function collect([cat, rootSel, skipSel]) {
       for (const g of [el, el.parentElement]) {
         if (!g) continue
         const gs = getComputedStyle(g)
-        if (gs.backgroundClip === 'text' || gs.webkitBackgroundClip === 'text') { grad = (gs.backgroundImage.match(/rgba?\([^)]+\)/g) || []); break }
+        if (gs.backgroundClip === 'text' || gs.webkitBackgroundClip === 'text') { grad = (gs.backgroundImage.match(/rgba?\([^)]+\)/g) || []); g.setAttribute('data-ct-grad', ''); break }
       }
       out.push({ cat, text: n.nodeValue.trim().slice(0, 24), color: cs.color, fill: cs.webkitTextFillColor, size: cs.fontSize, weight: cs.fontWeight, grad, rects })
     }
@@ -80,7 +81,7 @@ async function run() {
   for (const mode of ['light', 'dark']) {
     const ctx = await b.newContext({ viewport: { width: WIDTH, height: 900 }, deviceScaleFactor: 1 })
     await ctx.addInitScript(([u, m]) => { localStorage.setItem('theme', m); localStorage.setItem('admin_guide_1_admin_v4_interactive', 'true'); localStorage.setItem('auth_token', 'x'); localStorage.setItem('auth_user', JSON.stringify(u)) }, [user, mode])
-    const p = await ctx.newPage()
+    let p = await ctx.newPage()
     const go = async (r) => { await p.goto(BASE + r, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200) }
     const measure = async (state, specs) => {
       const items = (await Promise.all(specs.map(s => p.evaluate(collect, s)))).flat()
@@ -100,6 +101,11 @@ async function run() {
     }
     await go('/dashboard')
     await measure('dashboard', [['卡片文字', 'main .card', '[data-ot-primary]'], ['金额渐变字', '[data-ot-primary]', null], ['顶栏', 'header', '.dropdown'], ['侧边栏', 'aside', null]])
+    // 鼠标停在“今日消费”卡上：内部高光在文字下面，量高光状态下的对比度
+    const hot = await p.locator('main .card').nth(3).boundingBox()
+    if (hot) { await p.mouse.move(hot.x + hot.width * 0.55, hot.y + hot.height * 0.45); await p.waitForTimeout(400)
+      await measure('dashboard-鼠标高光', [['卡片文字(鼠标高光下)', 'main [data-ot-glow]', '[data-ot-primary]'], ['金额渐变字(鼠标高光下)', '[data-ot-glow] [data-ot-primary]', null]]) }
+    await p.mouse.move(5, 890)
     await p.mouse.wheel(0, 260); await p.waitForTimeout(500)
     await measure('dashboard-滚动后', [['顶栏(内容滚到下面)', 'header', '.dropdown']])
     await go('/purchase')
@@ -112,6 +118,18 @@ async function run() {
     await p.locator('main button', { hasText: '添加账号' }).first().click(); await p.waitForTimeout(900)
     await measure('add-account-dialog', [['弹窗', '.modal-content', null]])
     await ctx.close()
+    // 未登录页面：登录页、首页（主视觉，光斑更浓）
+    const pub = await b.newContext({ viewport: { width: WIDTH, height: 900 }, deviceScaleFactor: 1 })
+    await pub.addInitScript((m) => { localStorage.setItem('theme', m) }, mode)
+    const q = await pub.newPage()
+    await q.goto(BASE + '/login', { waitUntil: 'networkidle' }); await q.waitForTimeout(1200)
+    const pp = p
+    p = q
+    await measure('login', [['登录页', '#app', null]])
+    await q.goto(BASE + '/home', { waitUntil: 'networkidle' }); await q.waitForTimeout(1200)
+    await measure('home', [['首页', '#app', null]])
+    p = pp
+    await pub.close()
   }
   await b.close()
   fs.writeFileSync(path.join(OUT, 'contrast.json'), JSON.stringify(rows, null, 1))

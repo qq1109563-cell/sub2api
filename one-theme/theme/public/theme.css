@@ -608,8 +608,7 @@ body textarea:not(#ot) { border-radius: 18px !important; background-color: var(-
 }
 
 /* ================= v17 会动的液态玻璃 =================
-   1 鼠标高光：theme.js 只给鼠标下那一个元素写 --glow-transform（注册为不继承，避免整棵子树重算样式），
-     ::before 是内部柔光（在文字下面），::after 只点亮边框一圈（不压文字，所以不影响白字对比度）。
+   1 鼠标高光：一个固定层绘制柔光或亮环，按当前卡片或控件的边界裁剪。
    2 滑动镜片：容器 ::before 画一块玻璃胶囊，theme.js 写 --lx/--ly/--lw/--lh，弹簧曲线滑过去；
      选中项自己的底色延迟到镜片到位才出现（回归里量的颜色不变）。
    3 极光：body::before 只动 transform，独立合成层，周期 34s。
@@ -623,17 +622,32 @@ body textarea:not(#ot) { border-radius: 18px !important; background-color: var(-
 :root.dark { --glow-in: rgba(190,170,255,.09); --glow-rim: rgba(255,255,255,.75); --glow-rim2: rgba(166,120,255,.6); --spring: cubic-bezier(.32, 1.22, .5, 1); }
 
 /* ---- 1. 鼠标高光 ---- */
-body :is(.card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window):not(.sticky):not(.fixed):not(.absolute):not(:has(table)):not(#ot) { position: relative; isolation: isolate; }
-body :is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):not(.absolute):not(.fixed):not(.switch):not([role="switch"]):not(#ot) { position: relative; isolation: isolate; }
-body [data-ot-glow]:is(.card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn-secondary)::before {
-  --glow-transform: inherit; content: ""; position: absolute; left: 0; top: 0; z-index: -1; width: 260px; height: 260px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at center, var(--glow-in), transparent 65%); transform: var(--glow-transform, translate3d(-999px,-999px,0)) translate3d(-130px,-130px,0); will-change: transform; }
-body [data-ot-glow]:is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], [data-ot-lens])::after {
-  --glow-transform: inherit; content: ""; position: absolute; left: 0; top: 0; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, transparent 54%, var(--glow-rim) 60%, var(--glow-rim2) 67%, transparent 76%);
-  transform: var(--glow-transform, translate3d(-999px,-999px,0)) translate3d(-75px,-75px,0); will-change: transform; }
-body :is(.btn-primary, .btn-secondary, button[class*="bg-primary-500"], button[class*="bg-primary-600"], a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"], [data-ot-lens]) { overflow: clip; }
-/* 仪表盘高频鼠标移动时保留卡片内部柔光，暂停卡片边缘绘制，避免大面积重绘。 */
+.ot-pointer-glow { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.ot-pointer-glow::before, .ot-pointer-glow::after {
+  --glow-transform: inherit; content: ""; position: absolute; left: 0; top: 0; opacity: 0;
+}
+.ot-pointer-glow::before {
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, var(--glow-in), transparent 65%);
+  transform: var(--glow-transform) translate3d(-130px,-130px,0);
+}
+.ot-pointer-glow::after {
+  width: 100px; height: 100px;
+  background: radial-gradient(circle, transparent 22%, var(--glow-rim) 43%, var(--glow-rim2) 56%, transparent 70%);
+  transform: var(--glow-transform) translate3d(-50px,-50px,0);
+}
+.ot-pointer-glow[data-kind="card"]::before,
+.ot-pointer-glow[data-kind="rim"]::after { opacity: 1; will-change: transform; }
+/* The dashboard's static background already supplies the card tint. Avoid
+   rerasterizing the blur and shadow when the mouse crosses each stat card. */
+html[data-ot-dashboard] body main .card:not(#ot):not(#ot2) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background-color: var(--lg-tint-strong) !important;
+  transition: none !important;
+}
+html[data-ot-dashboard] body main .card:not(#ot):not(#ot2):hover {
+  transform: none; box-shadow: var(--lg-rim), var(--lg-shadow) !important;
+}
 /* ---- 2. 滑动镜片 ---- */
 body [data-ot-lens]:not(#ot) { position: relative; isolation: isolate; }
 body [data-ot-lens]:not(#ot)::before { content: ""; position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; --lx: inherit; --ly: inherit; --lw: inherit; --lh: inherit;
@@ -651,7 +665,7 @@ body .sidebar-nav[data-ot-lens-ready] :is(.sidebar-link-active, .sidebar-link-ac
 html body::before { inset: -8% !important; }
 @keyframes ot-aurora-a { from { transform: translate3d(-2.2%, 1.4%, 0) scale(1); } to { transform: translate3d(2.2%, -1.8%, 0) scale(1.05); } }
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  html body::before { will-change: transform; animation: ot-aurora-a 34s ease-in-out infinite alternate; }
+  html[data-ot-page] body::before { will-change: transform; animation: ot-aurora-a 34s ease-in-out infinite alternate; }
 }
 
 /* ---- 4. 玻璃开关和复选框 ---- */
@@ -713,7 +727,7 @@ body input[type="checkbox"]:checked:not(#ot) { box-shadow: inset 0 1px 0 rgba(25
 /* ---- 7a. 进入页面时卡片依次淡入（只动 opacity，不产生变形） ---- */
 @keyframes ot-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  body main :is(.card, .stat-card):not(:has(.fixed.inset-0)):not(#ot) { animation: ot-fade-in .45s ease-out both; }
+  body main :is(.card, .stat-card):not(:has(.fixed.inset-0)):not(#ot) { animation: ot-fade-in .45s ease-out backwards; }
   body main .grid > :is(.card, .stat-card):nth-child(2) { animation-delay: .04s; } body main .grid > :is(.card, .stat-card):nth-child(3) { animation-delay: .08s; }
   body main .grid > :is(.card, .stat-card):nth-child(4) { animation-delay: .12s; } body main .grid > :is(.card, .stat-card):nth-child(n+5) { animation-delay: .16s; }
 }
@@ -728,7 +742,8 @@ body :is(.input, input[type="text"], input[type="email"], input[type="password"]
 @media (prefers-reduced-transparency: reduce) {
   html body::before { animation: none !important; will-change: auto !important; }
   :root body :is(.group.rounded-2xl.border, .terminal-window):not(#ot):not(#ot2) { background-color: var(--surface) !important; background-image: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  html :root body::before, html :root[data-ot-page] body::before { background: var(--bg) !important; background-image: none !important; }
+  html:root.one-theme[class] body::before { background: var(--bg) !important; background-image: none !important; }
+  html[data-ot-dashboard] body main .card:not(#ot):not(#ot2) { background-color: var(--surface) !important; }
 }
 /* ---- 逃逸补充：含固定层的元素不要装饰、不要隔离、不要动画 ---- */
 body :is(.card, .card-glass, .glass, .stat-card, .group.rounded-2xl.border, .terminal-window, .btn, [data-ot-lens]):has(.fixed.inset-0):not(#ot):not(#ot2) { isolation: auto !important; animation: none !important; }

@@ -56,50 +56,71 @@
   var calm = mq("(prefers-reduced-motion: reduce)");
   if (calm.addEventListener) calm.addEventListener("change", function () { scheduleLens(); });
 
-  /* 1. 鼠标高光：rAF 节流，只更新鼠标下面那一个元素；触屏、含表格的大卡片不启用。 */
-  var GLOW = ".btn-primary, .btn-secondary, button[class*='bg-primary-500'], button[class*='bg-primary-600'], a[class*='bg-primary-500'], a[class*='bg-primary-600'], a[class*='from-primary'], .card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window, [data-ot-lens]:not(.sidebar-nav)";
-  var glowEl = null, glowTarget = null, glowCandidate = null, glowRect = null, gx = 0, gy = 0, glowQueued = false, glowSkip = new WeakMap(), glowRectCache = new WeakMap();
+  /* One decorative layer. IntersectionObserver supplies geometry outside the input path. */
+  var GLOW_CARDS = ".card, .card-glass, .stat-card, .group.rounded-2xl.border, .terminal-window";
+  var GLOW_CONTROLS = ".btn-primary, .btn-secondary, button[class*='bg-primary-500'], button[class*='bg-primary-600'], a[class*='bg-primary-500'], a[class*='bg-primary-600'], a[class*='from-primary'], [data-ot-lens]:not(.sidebar-nav)";
+  var GLOW = GLOW_CARDS + ", " + GLOW_CONTROLS;
+  var glowEl = null, glowTarget = null, gx = 0, gy = 0, glowFrame = 0, geometryFrame = 0, lastGlowPaint = 0;
+  var glowRects = new WeakMap(), glowSkip = new WeakMap();
   var glowLayer = document.createElement("div");
+  glowLayer.className = "ot-pointer-glow";
   glowLayer.setAttribute("aria-hidden", "true");
-  glowLayer.style.cssText = "position:fixed;left:0;top:0;width:260px;height:260px;pointer-events:none;z-index:2147483000;border-radius:50%;opacity:0;will-change:transform;mix-blend-mode:soft-light;background:radial-gradient(circle,rgba(150,105,255,.20),transparent 68%)";
+  var glowObserver = window.IntersectionObserver && new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { glowRects.set(entry.target, entry.boundingClientRect); });
+    if (glowTarget) scheduleGlow();
+  });
+  function glowEnabled() {
+    return glowObserver && finePointer.matches && !calm.matches && innerWidth >= 900 && !/^\/admin\/accounts\/?$/.test(location.pathname);
+  }
+  function refreshGlowGeometry() {
+    if (!glowObserver || geometryFrame) return;
+    glowRects = new WeakMap();
+    geometryFrame = requestAnimationFrame(function () {
+      geometryFrame = 0;
+      glowObserver.disconnect();
+      if (!glowEnabled() || !document.body) return;
+      if (!glowLayer.isConnected) document.body.appendChild(glowLayer);
+      document.querySelectorAll(GLOW).forEach(function (el) { glowObserver.observe(el); });
+    });
+  }
   function setGlow(el) {
     if (el === glowEl) return;
     if (glowEl) glowEl.removeAttribute("data-ot-glow");
     glowEl = el;
-    glowRect = null;
-    if (el) { el.setAttribute("data-ot-glow", ""); if (!glowLayer.parentNode) (document.body || document.documentElement).appendChild(glowLayer); glowLayer.style.opacity = "1"; }
-    else glowLayer.style.opacity = "0";
+    if (el) el.setAttribute("data-ot-glow", "");
+    else glowLayer.removeAttribute("data-kind");
   }
-  function applyGlow() {
-    glowQueued = false;
-    /* closest 在事件阶段完成，rAF 阶段只更新当前元素的 CSS 变量。 */
-    var el = glowCandidate;
-    if (el) {
-      /* 含表格的大卡片、含固定层的元素不发光。只缓存需要跳过的元素，异步填充表格时不会留下错误的 0。 */
-      var skip = glowSkip.get(el);
-      if (skip === undefined) {
-        if (el.querySelector("table")) { skip = 1; glowSkip.set(el, skip); }
-        else if (el.querySelector(".fixed.inset-0")) { skip = 2; glowSkip.set(el, skip); }
-        else skip = 0;
-      }
-      if (skip || el.disabled) el = null;
+  function scheduleGlow() {
+    if (!glowFrame) glowFrame = requestAnimationFrame(applyGlow);
+  }
+  function applyGlow(now) {
+    glowFrame = 0;
+    var el = glowEnabled() && glowTarget && glowTarget.isConnected && glowTarget.closest(GLOW);
+    var rect = el && glowRects.get(el);
+    if (rect && (el.disabled || glowTarget.closest("table, .table-wrapper") || el.matches("[role='switch'], .switch"))) rect = null;
+    if (rect && el.matches(GLOW_CARDS)) {
+      if (!glowSkip.has(el)) glowSkip.set(el, !!el.querySelector("table, .fixed.inset-0"));
+      if (glowSkip.get(el)) rect = null;
     }
+    if (!rect || !rect.width || !rect.height) { setGlow(null); return; }
+    if (el === glowEl && now - lastGlowPaint < 48) { scheduleGlow(); return; }
     setGlow(el);
-    if (!el) return;
-    glowLayer.style.transform = "translate3d(" + Math.round(gx - 130) + "px," + Math.round(gy - 130) + "px,0)";
+    lastGlowPaint = now;
+    var kind = el.matches(GLOW_CONTROLS) ? "rim" : "card";
+    if (glowLayer.dataset.kind !== kind) glowLayer.dataset.kind = kind;
+    var clip = "inset(" + Math.max(0, rect.top) + "px " + Math.max(0, innerWidth - rect.right) + "px " + Math.max(0, innerHeight - rect.bottom) + "px " + Math.max(0, rect.left) + "px round " + (kind === "card" ? 16 : 10) + "px)";
+    if (glowLayer.style.clipPath !== clip) glowLayer.style.clipPath = clip;
+    glowLayer.style.setProperty("--glow-transform", "translate3d(" + gx + "px," + gy + "px,0)");
   }
   document.addEventListener("pointermove", function (e) {
-    if (e.pointerType !== "mouse" || !finePointer.matches) return;
-    if (e.target && e.target.closest && e.target.closest("table, .table-wrapper")) {
-      glowCandidate = null;
-      if (glowEl) setGlow(null);
-      return;
-    }
-    gx = e.clientX; gy = e.clientY; glowTarget = e.target; glowCandidate = e.target && e.target.closest ? e.target.closest(GLOW) : null;
-    if (!glowQueued) { glowQueued = true; requestAnimationFrame(applyGlow); }
+    if (e.pointerType !== "mouse" || !glowEnabled()) return;
+    gx = e.clientX; gy = e.clientY; glowTarget = e.target;
+    scheduleGlow();
   }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", function () { glowTarget = null; glowCandidate = null; setGlow(null); });
-
+  document.documentElement.addEventListener("pointerleave", function () { glowTarget = null; setGlow(null); });
+  [finePointer, calm].forEach(function (media) {
+    if (media.addEventListener) media.addEventListener("change", function () { setGlow(null); refreshGlowGeometry(); });
+  });
   /* 2. 滑动镜片：标签页、购买页切换、侧边栏选中项。 */
   var LENS = [
     [".sidebar-nav", ".sidebar-link-active"],
@@ -114,6 +135,7 @@
     box.style.setProperty("--lh", Math.round(a.height) + "px");
     if (!box.hasAttribute("data-ot-lens")) {
       box.setAttribute("data-ot-lens", "");
+      refreshGlowGeometry();
       if (!calm.matches) requestAnimationFrame(function () { requestAnimationFrame(function () { box.setAttribute("data-ot-lens-ready", ""); }); });
     }
   }
@@ -133,6 +155,7 @@
 
   /* 5. 首页 / 登录页：给 html 标记，CSS 用它加强光斑和主卡片。 */
   function markPage() {
+    root.toggleAttribute("data-ot-dashboard", location.pathname === "/dashboard");
     var page = document.querySelector("h1[class*='lg:text-6xl']") ? "home" : document.querySelector(".card-glass.p-8") ? "auth" : "";
     if (page) { if (root.getAttribute("data-ot-page") !== page) root.setAttribute("data-ot-page", page); }
     else if (root.hasAttribute("data-ot-page")) root.removeAttribute("data-ot-page");
@@ -151,33 +174,46 @@
   var UI_BOX = ".sidebar-nav, .tabs, [class~='rounded-xl'][class~='bg-gray-100'][class~='p-1'], h1, .card-glass";
   function relevant(n) { return n.nodeType === 1 && (n.matches(UI_BOX) || !!n.querySelector(UI_BOX)); }
   new MutationObserver(function (records) {
+    var uiChanged = false, geometryChanged = false;
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
-      if (r.type === "childList") {
-        if (r.target.nodeType === 1) glowRectCache.delete(r.target);
-        var owner = r.target.nodeType === 1 && r.target.closest ? r.target.closest(GLOW) : null;
-        if (owner) glowSkip.delete(owner);
-        if (glowEl && (r.target === glowEl || glowEl.contains(r.target))) glowSkip.delete(glowEl);
+      if (r.target === glowLayer) continue;
+      if (r.type === "attributes") {
+        if (r.target.matches(UI_ITEM)) uiChanged = true;
+        if (r.target === root || r.target.matches(GLOW) || r.target.contains(glowEl)) geometryChanged = true;
+        continue;
       }
-      if (r.type === "attributes") { if (r.target.nodeType === 1) glowRectCache.delete(r.target); if (r.target.nodeType === 1 && r.target.matches(UI_ITEM)) scheduleUi(); continue; }
-      for (var j = 0; j < r.addedNodes.length; j++) if (relevant(r.addedNodes[j])) { scheduleUi(); return; }
-      for (var k = 0; k < r.removedNodes.length; k++) if (relevant(r.removedNodes[k])) { scheduleUi(); return; }
+      if (r.addedNodes.length === 1 && r.addedNodes[0] === glowLayer) continue;
+      geometryChanged = true;
+      for (var j = 0; j < r.addedNodes.length; j++) if (relevant(r.addedNodes[j])) uiChanged = true;
+      for (var k = 0; k < r.removedNodes.length; k++) if (relevant(r.removedNodes[k])) uiChanged = true;
     }
+    if (geometryChanged && glowEnabled()) {
+      glowSkip = new WeakMap();
+      setGlow(null);
+      refreshGlowGeometry();
+    }
+    if (uiChanged) { scheduleUi(); }
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
-  /* 3. 滚动时暂停极光：页面静止时背后的玻璃才不用每帧重算模糊。用 data 属性，不触发上面的 class 监听。 */
-  var scrollTimer = 0;
+  /* Pause the background while scrolling. The next pointer input uses refreshed bounds. */
+  var scrollTimer = 0, glowScrollTimer = 0;
   document.addEventListener("scroll", function () {
-    glowRect = null;
+    if (glowEnabled()) {
+      if (!glowScrollTimer) glowRects = new WeakMap();
+      glowTarget = null;
+      setGlow(null);
+      clearTimeout(glowScrollTimer);
+      glowScrollTimer = setTimeout(function () { glowScrollTimer = 0; refreshGlowGeometry(); }, 120);
+    }
+    if (!root.hasAttribute("data-ot-page")) return;
     if (!scrollTimer) root.setAttribute("data-ot-scrolling", "");
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(function () { scrollTimer = 0; root.removeAttribute("data-ot-scrolling"); }, 400);
   }, { passive: true, capture: true });
-  window.addEventListener("resize", scheduleLens, { passive: true });
-  window.addEventListener("resize", function () { glowRectCache = new WeakMap(); glowRect = null; }, { passive: true });
-  document.addEventListener("scroll", function () { if (glowEl) { glowRectCache.delete(glowEl); glowRect = glowEl.getBoundingClientRect(); glowRectCache.set(glowEl, glowRect); } }, { passive: true, capture: true });
+  window.addEventListener("resize", function () { scheduleLens(); setGlow(null); refreshGlowGeometry(); }, { passive: true });
   scheduleUi();
-
+  refreshGlowGeometry();
   /* 金额覆盖只处理真实页面结构，避免扫描整页文本。 */
   function replacePrefix(el) {
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

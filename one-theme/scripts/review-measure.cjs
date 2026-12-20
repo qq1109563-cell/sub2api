@@ -22,6 +22,25 @@ let targets = [['themed', 'default', 4790], ['themed', 'long', 4792]]
 if (process.env.MEASURE_PLAIN === '1') targets = targets.concat([['plain', 'default', 4791], ['plain', 'long', 4793]])
 if (process.env.MEASURE_TARGETS) targets = JSON.parse(process.env.MEASURE_TARGETS)
 const user = { id: 1, username: 'demo', email: 'demo@example.test', role: 'admin', balance: 0, concurrency: 5, status: 'active', allowed_groups: null }
+const fixtures = {
+  default: { balance: 1288.5, actual: 10.02, standard: 12.34 },
+  long: { balance: 123456.78, actual: 12345.6789, standard: 23456.789 },
+}
+
+async function checkFixture(port, amount) {
+  const base = `http://127.0.0.1:${port}/api/v1`
+  const [profile, stats] = await Promise.all(['/auth/me', '/usage/dashboard/stats'].map(async (route) => {
+    const response = await fetch(base + route)
+    if (!response.ok) throw Error(`${port}${route}: HTTP ${response.status}`)
+    return (await response.json()).data
+  }))
+  const actual = { balance: profile.balance, actual: stats.today_actual_cost, standard: stats.today_cost }
+  const expected = fixtures[amount]
+  if (!expected || Object.keys(expected).some(key => expected[key] !== actual[key])) {
+    throw Error(`Fixture ${amount} on port ${port} returned ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`)
+  }
+  return { amount, port, ...actual }
+}
 
 function measurePage() {
   const rangeOf = (node) => { const r = document.createRange(); r.selectNodeContents(node); return r }
@@ -73,6 +92,8 @@ function measurePage() {
 
 ;(async () => {
   fs.mkdirSync(OUT, { recursive: true })
+  const sources = await Promise.all(targets.map(([, amount, port]) => checkFixture(port, amount)))
+  fs.writeFileSync(path.join(OUT, 'fixtures.json'), JSON.stringify(sources, null, 2))
   const browser = await chromium.launch(EXE ? { executablePath: EXE } : {})
   const rows = []
   for (const [variant, amount, port] of targets) {

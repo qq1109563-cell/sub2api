@@ -48,6 +48,12 @@ body { color: var(--ink-2); -webkit-font-smoothing: antialiased; text-rendering:
 #app > div.min-h-screen, #app > div > div.min-h-screen { background-color: transparent !important; background-image: none !important; }
 ::selection { background: rgba(58, 76, 196, .16); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The upstream button styles hide the outline on focus. Restore it for keyboard navigation. */
+body :is(.btn, .btn-primary, a[class*="bg-primary-"], a[class*="from-primary"], button[class*="bg-primary-"]):focus-visible {
+  outline: 2px solid var(--button-focus-color, var(--accent)) !important;
+  outline-offset: 2px;
+}
+:root.dark { --button-focus-color: #c3afff; }
 
 /* 首页模糊光斑、网格底纹去掉 */
 body [class*="blur-3xl"], body [class*="blur-2xl"][class*="bg-primary"], body .absolute.inset-0[class*="bg-[size:"], body .absolute.inset-0.bg-gradient-to-br[class*="from-gray-50"], body .bg-mesh-gradient { display: none !important; }

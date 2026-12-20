@@ -4,7 +4,7 @@ After=docker.service network-online.target
 
 [Service]
 Type=oneshot
-# Set ONE_THEME_SITE in /etc/default/one-theme before enabling the timer.
-EnvironmentFile=/etc/default/one-theme
+# The file is optional. Refresh uses the local backend and does not need ONE_THEME_SITE.
+EnvironmentFile=-/etc/default/one-theme
 ExecStart=/usr/local/sbin/one-theme refresh
 Nice=15

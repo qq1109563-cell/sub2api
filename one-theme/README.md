@@ -2,7 +2,7 @@
 
 给 [sub2api](https://github.com/Wei-Shaw/sub2api) 换外观的一套文件：白底、单色按钮、新 logo。
 
-**sub2api 本身一行没改。** 主题由 nginx 在网页返回时插进去，所以 sub2api 升级不受影响；关掉主题就立刻恢复官方外观。
+**sub2api 本身一行没改。** nginx 在返回的 HTML 里注入主题的 CSS 和 JS。`one-theme off` 停止注入。logo 和 favicon 由单独的 nginx 配置覆盖，完整恢复见下文。
 
 在 sub2api 0.2.28 上用过。
 
@@ -13,7 +13,7 @@
 - `theme/public/theme.js`：默认用浅色，记住用户自己切换的深浅色
 - `theme/public/brand/`：logo 和网页图标（几种备选，现在用的是 `one-line.svg`）
 - `theme/gen_palette.py`：读取网站正在用的 CSS，重新算配色。sub2api 升级换了样式后跑一次就行
-- `scripts/one-theme`：开关命令，可以 `status` / `refresh` / `on` / `off`，必须设置 `ONE_THEME_SITE`
+- `scripts/one-theme`：`status`、`on` 和 `off` 要求设置 `ONE_THEME_SITE`。`refresh` 直接读取本地后端，不需要域名。
 - `nginx/`：两段 nginx 配置，一段提供主题文件，一段把主题插进网页
 - `systemd/`：定时器，每 15 分钟检查一次，sub2api 的样式变了就自动重算配色
 - `pay-theme/`：可选。给 BEpusdt 收银台用的样式和中英文字，没用 BEpusdt 就不用管
@@ -28,12 +28,14 @@ install -m 755 scripts/one-theme /usr/local/sbin/one-theme
 cp nginx/one-theme-*.conf /etc/nginx/snippets/
 cp systemd/one-theme-refresh.* /etc/systemd/system/
 
-# 2. 写入 systemd 服务读取的站点配置。当前线上域名为 one.088520.xyz，其他站点换成自己的域名。
+# 2. 写入可选的站点配置。当前线上域名为 one.088520.xyz，其他站点换成自己的域名。
 cat >/etc/default/one-theme <<'EOF'
 ONE_THEME_SITE=one.088520.xyz
 EOF
 export ONE_THEME_SITE=one.088520.xyz
 ```
+
+systemd 用 `EnvironmentFile=-/etc/default/one-theme` 读取可选配置。`-` 表示文件不存在时仍可刷新配色。
 
 3. 在站点的 443 `server` 块中加入下列主题配置，并使用实际域名。
 
@@ -66,10 +68,18 @@ nginx -t && systemctl reload nginx
 
 ```bash
 ONE_THEME_SITE=one.088520.xyz one-theme status            # 看主题开没开、配色是否最新
-ONE_THEME_SITE=one.088520.xyz one-theme refresh --force   # sub2api 升级后手动重算配色
-ONE_THEME_SITE=one.088520.xyz one-theme off               # 关闭主题，马上恢复官方外观
+one-theme refresh --force                               # sub2api 升级后手动重算配色
+ONE_THEME_SITE=one.088520.xyz one-theme off               # 停止向 HTML 注入主题 CSS 和 JS
 ONE_THEME_SITE=one.088520.xyz one-theme on                # 重新打开
 ```
+
+`sudo` 默认会清理环境变量，可能丢弃 shell 中 `export` 的值。可直接运行 `sudo ONE_THEME_SITE=one.088520.xyz /usr/local/sbin/one-theme status`；若 sudo 策略允许保留环境，也可在 `export` 后用 `sudo -E /usr/local/sbin/one-theme status`。
+
+### 完整恢复官方外观
+
+1. 运行 `sudo ONE_THEME_SITE=one.088520.xyz /usr/local/sbin/one-theme off`。这会关闭 CSS 和 JS 注入。
+2. 在站点引用的 `/etc/nginx/snippets/one-theme-static.conf` 中移除或注释 `location = /logo.svg` 和 `location = /favicon.ico` 两个块。若该片段由多个站点共享，且只想还原当前站点，可移除当前站点对该片段的 `include`。
+3. 运行 `sudo nginx -t && sudo systemctl reload nginx`，然后重新加载页面。如仍看到旧图标，清除该站点的浏览器缓存后再核对。
 
 ## 换 logo
 

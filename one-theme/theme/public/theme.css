@@ -477,3 +477,132 @@ body :is(.card, .card-glass, .glass, .stat-card):has(.fixed.inset-0):not(#ot):no
 :root:not(.dark) body .badge-danger:not(#ot):not(#ot2) { color: #b91c1c !important; }
 :root.dark body .modal-content [class~="rounded-full"][class~="bg-gray-200"]:not(#ot) { background-color: var(--line-2) !important; }
 :root:not(.dark) body :is(.text-orange-500, .text-orange-600):not(#ot) { color: #c2410c !important; }
+
+/* ================= v16 液态玻璃加强：让玻璃“有东西可透”，边缘一眼可见 =================
+   第 15 版的问题：页面底色是平的，模糊 20px 也模糊不出东西，改前改后看不出差别。
+   这一版：背景铺一层明显的品牌色光斑（紫/蓝/粉）+ 很淡的网格；卡片更透，四周一圈白色透光；
+   按钮做成玻璃胶囊；弹窗 28px 圆角 + 外圈玻璃亮边；输入框磨砂胶囊；顶栏/侧边栏透出背景色。
+   逃逸规则（上面，两个 ID）仍然压过这里所有一个 ID 的规则。 */
+:root:not(.dark) {
+  --lg-tint: rgba(255,255,255,.52); --lg-tint-strong: rgba(255,255,255,.86); --lg-tint-menu: rgba(255,255,255,.86); --lg-tint-dialog: rgba(255,255,255,.80);
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.16) 32%, rgba(255,255,255,0) 58%);
+  --lg-edge: rgba(255,255,255,.88);
+  --lg-rim: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.55), inset 0 0 22px rgba(255,255,255,.45);
+  --lg-shadow: 0 0 0 1px rgba(70,40,150,.07), 0 2px 6px rgba(40,20,90,.05), 0 24px 46px -24px rgba(70,30,160,.38);
+  --lg-shadow-h: 0 0 0 1px rgba(70,40,150,.09), 0 3px 8px rgba(40,20,90,.06), 0 30px 54px -24px rgba(70,30,160,.45);
+  --lg-blur: blur(26px) saturate(190%);
+  --lg-ring: 0 0 0 1px rgba(255,255,255,.9), 0 0 0 7px rgba(255,255,255,.30), 0 0 0 8px rgba(255,255,255,.55);
+  --lg-input: color-mix(in srgb, var(--surface) 74%, transparent);
+  --accent: #5b38ee;
+  --amount-grad: linear-gradient(105deg, #2633e6 0%, #6c2fe6 55%, #b31f74 100%);
+  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.40) 0%, rgba(255,255,255,.10) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
+  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.48) 0%, rgba(255,255,255,.14) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
+  --btn-shadow: inset 0 0 0 1.5px rgba(255,255,255,.45), inset 0 2px 1px rgba(255,255,255,.75), inset 0 -3px 6px rgba(255,255,255,.18), inset 0 -1px 0 rgba(40,10,90,.25), 0 0 0 1px rgba(90,40,200,.20), 0 0 0 4px rgba(255,255,255,.55), 0 0 0 5px rgba(90,40,200,.10), 0 12px 26px -8px rgba(122,60,240,.6), 0 2px 4px rgba(40,10,90,.15);
+  --btn2-bg: rgba(255,255,255,.58); --btn2-img: linear-gradient(180deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,.2) 45%, rgba(255,255,255,0) 60%);
+  --btn2-line: rgba(255,255,255,.95);
+  --btn2-shadow: inset 0 2px 0 #fff, inset 0 -4px 8px rgba(110,90,190,.16), 0 0 0 1px rgba(70,40,150,.12), 0 0 0 4px rgba(255,255,255,.55), 0 0 0 5px rgba(70,40,150,.08), 0 10px 20px -8px rgba(70,30,160,.4);
+}
+:root.dark {
+  --lg-tint: rgba(22,22,30,.56); --lg-tint-strong: rgba(26,26,34,.88); --lg-tint-menu: rgba(28,28,36,.92); --lg-tint-dialog: rgba(26,26,34,.86);
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.03) 34%, rgba(255,255,255,0) 60%);
+  --lg-edge: rgba(255,255,255,.17);
+  --lg-rim: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 1px rgba(255,255,255,.07), inset 0 0 22px rgba(255,255,255,.045);
+  --lg-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 26px 50px -24px rgba(0,0,0,.85);
+  --lg-shadow-h: 0 0 0 1px rgba(0,0,0,.4), 0 30px 56px -22px rgba(0,0,0,.9);
+  --lg-blur: blur(26px) saturate(170%);
+  --lg-ring: 0 0 0 1px rgba(255,255,255,.16), 0 0 0 7px rgba(255,255,255,.06), 0 0 0 8px rgba(255,255,255,.12);
+  --lg-input: color-mix(in srgb, var(--surface) 70%, transparent);
+  --amount-grad: linear-gradient(105deg, #7d8fff 0%, #b08cff 55%, #ff8fca 100%);
+  --btn-glass: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
+  --btn-glass-h: linear-gradient(180deg, rgba(255,255,255,.40) 0%, rgba(255,255,255,.12) 22%, rgba(255,255,255,0) 30%), var(--brand-safe);
+  --btn-shadow: inset 0 0 0 1.5px rgba(255,255,255,.30), inset 0 2px 1px rgba(255,255,255,.55), inset 0 -3px 6px rgba(255,255,255,.12), 0 0 0 1px rgba(0,0,0,.4), 0 0 0 4px rgba(255,255,255,.10), 0 0 0 5px rgba(255,255,255,.08), 0 10px 26px -8px rgba(122,60,240,.65);
+  --btn2-bg: rgba(255,255,255,.07); --btn2-img: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,0) 60%);
+  --btn2-line: rgba(255,255,255,.20);
+  --btn2-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -4px 8px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.45), 0 0 0 4px rgba(255,255,255,.08), 0 0 0 5px rgba(255,255,255,.06), 0 8px 18px -8px rgba(0,0,0,.75);
+}
+
+/* 背景：品牌色光斑 + 淡网格（伪元素 fixed，不是任何元素的定位祖先）。
+   body 自己的底色必须透明，否则 body 背景画在 z-index:-1 的伪元素上面，光斑看不见（第 15 版就是这样）；底色留在 html 上。 */
+html body { background: transparent !important; }
+/* 上游根容器 bg-gray-50 / dark:bg-dark-950 也要透明（深色那条 bg-gray-50 重映射优先级更高，这里用两个 ID 压过） */
+#app > div.min-h-screen:not(#ot):not(#ot2), #app > div > div.min-h-screen:not(#ot):not(#ot2) { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark) body::before { background:
+  radial-gradient(40vw 36vw at 84% 6%, rgba(138,77,255,.36), transparent 70%),
+  radial-gradient(34vw 32vw at 10% 28%, rgba(43,110,255,.30), transparent 70%),
+  radial-gradient(38vw 34vw at 72% 88%, rgba(255,77,154,.30), transparent 70%),
+  radial-gradient(30vw 28vw at 34% 96%, rgba(120,90,255,.24), transparent 70%),
+  linear-gradient(rgba(70,40,150,.035) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, rgba(70,40,150,.035) 1px, transparent 1px) 0 0 / 44px 44px,
+  var(--bg) !important; }
+:root.dark body::before { background:
+  radial-gradient(40vw 36vw at 84% 6%, rgba(138,77,255,.28), transparent 70%),
+  radial-gradient(34vw 32vw at 10% 28%, rgba(43,110,255,.22), transparent 70%),
+  radial-gradient(38vw 34vw at 72% 88%, rgba(255,77,154,.20), transparent 70%),
+  radial-gradient(30vw 28vw at 34% 96%, rgba(120,90,255,.18), transparent 70%),
+  linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px) 0 0 / 44px 44px,
+  var(--bg) !important; }
+
+/* 卡片：更透、四周一圈白色透光 */
+body :is(.card, .card-glass, .glass, .stat-card):not(header):not(#ot) {
+  background-color: var(--lg-tint) !important; background-image: var(--lg-sheen) !important; border: 1px solid var(--lg-edge) !important;
+  border-radius: 22px !important; box-shadow: var(--lg-rim), var(--lg-shadow) !important; }
+body :is(.table-container, .table-wrapper):not(header):not(#ot) { border: 1px solid var(--lg-edge) !important; border-radius: 22px !important; }
+
+/* 顶栏、侧边栏：透出背景色 */
+body header:not(#ot) { background-color: color-mix(in srgb, var(--bg) 55%, transparent) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important;
+  border-bottom: 1px solid var(--lg-edge) !important; }
+@media (min-width: 900px) and (prefers-reduced-transparency: no-preference) {
+  :root.ot-lg-svg body header:not(#ot) { -webkit-backdrop-filter: blur(24px) saturate(180%) url(#ot-lg) !important; backdrop-filter: blur(24px) saturate(180%) url(#ot-lg) !important; }
+}
+@media (min-width: 1024px) {
+  body :is(.sidebar, aside):not(#ot) { background: color-mix(in srgb, var(--surface) 52%, transparent) !important; border-right: 1px solid var(--lg-edge) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); box-shadow: var(--lg-rim-side), 8px 0 30px -24px rgba(70,30,160,.35) !important; }
+}
+
+/* 主按钮：紫渐变 + 顶部玻璃高光 + 厚白亮边；次按钮：玻璃胶囊（参考站 Play 按钮） */
+:root:not(.dark) body .btn-secondary:not(#ot), :root.dark body .btn-secondary:not(#ot) {
+  background-color: var(--btn2-bg) !important; background-image: var(--btn2-img) !important; border: 1px solid var(--btn2-line) !important; box-shadow: var(--btn2-shadow) !important; }
+@media (min-width: 900px) {
+  body .btn-secondary:not(#ot) { -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); }
+}
+
+/* 弹窗：28px 圆角 + 外圈玻璃亮边；2FA 这类自带弹窗面板同样处理（面板在 .fixed.inset-0 里面，不是它的祖先） */
+body .modal-content:not(#ot) { border-radius: 28px !important; background-color: var(--lg-tint-dialog) !important; border-color: var(--lg-edge) !important;
+  box-shadow: var(--lg-rim), var(--lg-ring), 0 40px 90px -30px rgba(20,10,50,.55) !important; }
+body .fixed.inset-0 > .flex > .relative[class*="rounded-xl"][class*="shadow-xl"]:not(#ot):not(#ot2) {
+  border-radius: 28px !important; background-color: var(--lg-tint-dialog) !important; background-image: var(--lg-sheen) !important;
+  box-shadow: var(--lg-rim), var(--lg-ring), 0 40px 90px -30px rgba(20,10,50,.55) !important; }
+@media (min-width: 900px) {
+  body .fixed.inset-0 > .flex > .relative[class*="rounded-xl"][class*="shadow-xl"]:not(#ot):not(#ot2) { -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); }
+}
+
+/* 输入框：磨砂胶囊（只改外观） */
+body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], select):not(textarea):not(#ot) {
+  border-radius: 999px !important; background-color: var(--lg-input) !important; }
+body textarea:not(#ot) { border-radius: 18px !important; background-color: var(--lg-input) !important; }
+:root:not(.dark) body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot) {
+  box-shadow: inset 0 1px 3px rgba(40,20,90,.08), inset 0 -1px 0 rgba(255,255,255,.9), 0 1px 0 rgba(255,255,255,.8) !important; }
+:root.dark body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot) {
+  border-color: rgba(255,255,255,.10) !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.05) !important; }
+
+/* 窄屏：不做实时模糊（重新声明，压过上面的 v16 规则） */
+@media (max-width: 899px) {
+  body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper):not(header):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: color-mix(in srgb, var(--surface) 90%, transparent) !important; }
+  body header:not(#ot) { background-color: color-mix(in srgb, var(--bg) 84%, transparent) !important; -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; }
+  body .modal-content:not(#ot) { background-color: var(--surface) !important; }
+  body .fixed.inset-0 > .flex > .relative[class*="rounded-xl"][class*="shadow-xl"]:not(#ot):not(#ot2) { background-color: var(--surface) !important; }
+  :root:not(.dark) body .btn-secondary:not(#ot), :root.dark body .btn-secondary:not(#ot) { background-color: var(--surface) !important; }
+}
+/* 系统“减少透明度”：全部实底（重新声明） */
+@media (prefers-reduced-transparency: reduce) {
+  body :is(.card, .card-glass, .glass, .stat-card, .table-container, .table-wrapper):not(header):not(#ot) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--surface) !important; background-image: none !important; }
+  body :is(.sidebar, aside):not(#ot) { background: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body header:not(#ot) { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body .modal-content:not(#ot) { background-color: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body .fixed.inset-0 > .flex > .relative[class*="rounded-xl"][class*="shadow-xl"]:not(#ot):not(#ot2) { background-color: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :root:not(.dark) body .btn-secondary:not(#ot), :root.dark body .btn-secondary:not(#ot) { background-color: var(--surface) !important; background-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body :is(.input, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="url"], input[type="tel"], textarea, select):not(#ot) { background-color: var(--surface) !important; }
+  :root body::before { background: var(--bg) !important; }
+}

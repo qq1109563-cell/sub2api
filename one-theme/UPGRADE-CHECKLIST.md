@@ -104,3 +104,4 @@ node one-theme/scripts/review-contrast.cjs
 ```
 
 输出 `contrast.json`（每段文字一条）和 `contrast.md`（按类别取最差的一段）。
+- v16：背景光斑画在 `body::before`（z-index:-1）上，所以 `body` 和上游根容器 `#app > div.min-h-screen` 的底色必须保持透明，基础底色留在 `html` 上。上游若改了根容器的类名，光斑会被盖住，要先检查这一点。

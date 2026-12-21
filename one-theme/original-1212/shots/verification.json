@@ -1,0 +1,222 @@
+[
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-light-login.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      242.8,
+      241.9,
+      241.4
+    ],
+    "rightMean": [
+      242.7,
+      241.9,
+      241.4
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-light-home.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      242.3,
+      242.0,
+      240.4
+    ],
+    "rightMean": [
+      242.4,
+      242.1,
+      240.4
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-light-dashboard.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      242.7,
+      243.8,
+      242.9
+    ],
+    "rightMean": [
+      242.6,
+      243.7,
+      242.8
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-light-keys.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      246.9,
+      246.5,
+      246.7
+    ],
+    "rightMean": [
+      246.9,
+      246.5,
+      246.7
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-light-settings.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      246.5,
+      246.3,
+      243.8
+    ],
+    "rightMean": [
+      246.5,
+      246.3,
+      243.8
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-dark-login.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      15.6,
+      14.8,
+      19.4
+    ],
+    "rightMean": [
+      15.8,
+      15.0,
+      19.7
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-dark-home.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      18.6,
+      18.3,
+      21.8
+    ],
+    "rightMean": [
+      18.7,
+      18.4,
+      21.9
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-dark-dashboard.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      31.6,
+      32.7,
+      39.5
+    ],
+    "rightMean": [
+      31.6,
+      32.7,
+      39.6
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-dark-keys.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      30.3,
+      29.9,
+      35.6
+    ],
+    "rightMean": [
+      30.4,
+      30.0,
+      35.9
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  },
+  {
+    "file": "one-theme\\original-1212\\shots\\compare-dark-settings.png",
+    "size": [
+      2896,
+      944
+    ],
+    "leftMean": [
+      32.7,
+      31.8,
+      37.9
+    ],
+    "rightMean": [
+      32.8,
+      31.9,
+      38.1
+    ],
+    "modeCheck": true,
+    "pageVisible": true,
+    "titleVariance": 280.2,
+    "labelRendered": true,
+    "pass": true
+  }
+]

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="one">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2e"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9dbe3"/>
+    </linearGradient>
+  </defs>
+  <!-- iOS 风圆角方块，近黑色 -->
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#t)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="3"/>
+  <!-- 白色圆环（“one / 1 个入口”），右上留一个缺口，缺口里一个圆点 -->
+  <path d="M 340.4 171.6 A 120 120 0 1 1 256 136" fill="none" stroke="url(#r)" stroke-width="46" stroke-linecap="round"/>
+  <circle cx="340" cy="150" r="30" fill="#ffffff"/>
+</svg>

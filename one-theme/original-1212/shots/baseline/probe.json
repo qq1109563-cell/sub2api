@@ -1,0 +1,1112 @@
+[
+  {
+    "mode": "light",
+    "name": "login",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\light-login.png",
+    "errors": [],
+    "path": "/login",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 2,
+    "cardCount": 0,
+    "firstCard": null,
+    "inputs": [
+      {
+        "width": 382,
+        "height": 42,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgb(106, 69, 255)"
+      },
+      {
+        "width": 382,
+        "height": 42,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "width": 34,
+        "height": 42,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(139, 141, 150)"
+      },
+      {
+        "text": "登录",
+        "width": 382,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "使用 Passkey 登录",
+        "width": 382,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(255, 255, 255, 0.78)",
+        "color": "rgb(23, 24, 28)"
+      }
+    ],
+    "bodyBackground": "rgb(244, 244, 241)",
+    "rootBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "home",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\light-home.png",
+    "errors": [],
+    "path": "/home",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 13,
+    "cardCount": 0,
+    "firstCard": null,
+    "inputs": [],
+    "buttons": [
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(139, 141, 150)"
+      },
+      {
+        "text": "立即开始",
+        "width": 164,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "bodyBackground": "rgb(244, 244, 241)",
+    "rootBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "dashboard",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\light-dashboard.png",
+    "errors": [],
+    "path": "/admin/dashboard",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 16,
+    "cardCount": 13,
+    "firstCard": {
+      "width": 268,
+      "borderRadius": "16px",
+      "padding": "16px",
+      "background": "rgba(255, 255, 255, 0.58)",
+      "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(23, 24, 28, 0.04) 0px -1px 0px 0px inset, rgba(23, 24, 28, 0.05) 0px 1px 2px 0px, rgba(23, 24, 28, 0.12) 0px 8px 24px -10px"
+    },
+    "inputs": [],
+    "buttons": [
+      {
+        "text": "",
+        "width": 64,
+        "height": 20,
+        "fontSize": "12px",
+        "background": "rgb(246, 246, 248)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "渠道管理",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "深色模式",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "收起",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "DEdemo管理员",
+        "width": 114.921875,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "分组定价设置批量折扣和冻结比例",
+        "width": 537,
+        "height": 64,
+        "fontSize": "16px",
+        "background": "rgb(250, 250, 251)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "近24小时",
+        "width": 132.421875,
+        "height": 38,
+        "fontSize": "14px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(55, 65, 81)"
+      },
+      {
+        "text": "刷新",
+        "width": 62,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(255, 255, 255, 0.78)",
+        "color": "rgb(23, 24, 28)"
+      },
+      {
+        "text": "按小时",
+        "width": 112,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 24, 39)"
+      },
+      {
+        "text": "模型分布",
+        "width": 68,
+        "height": 24,
+        "fontSize": "12px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(23, 24, 28)"
+      }
+    ],
+    "bodyBackground": "rgb(244, 244, 241)",
+    "rootBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "keys",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\light-keys.png",
+    "errors": [],
+    "path": "/keys",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 7,
+    "cardCount": 2,
+    "firstCard": {
+      "width": 1120,
+      "borderRadius": "16px",
+      "padding": "0px",
+      "background": "rgba(255, 255, 255, 0.58)",
+      "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(23, 24, 28, 0.04) 0px -1px 0px 0px inset, rgba(23, 24, 28, 0.05) 0px 1px 2px 0px, rgba(23, 24, 28, 0.12) 0px 8px 24px -10px"
+    },
+    "inputs": [
+      {
+        "width": 256,
+        "height": 42,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "width": 64,
+        "height": 20,
+        "fontSize": "12px",
+        "background": "rgb(246, 246, 248)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "渠道管理",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "深色模式",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "收起",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "DEdemo管理员",
+        "width": 114.921875,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "",
+        "width": 54,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(255, 255, 255, 0.78)",
+        "color": "rgb(23, 24, 28)"
+      },
+      {
+        "text": "列设置",
+        "width": 98,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(255, 255, 255, 0.78)",
+        "color": "rgb(23, 24, 28)"
+      },
+      {
+        "text": "创建密钥",
+        "width": 124,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "全部分组",
+        "width": 160,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 24, 39)"
+      },
+      {
+        "text": "全部状态",
+        "width": 160,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 24, 39)"
+      }
+    ],
+    "bodyBackground": "rgb(244, 244, 241)",
+    "rootBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "settings",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\light-settings.png",
+    "errors": [],
+    "path": "/admin/settings",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 87,
+    "cardCount": 49,
+    "firstCard": {
+      "width": 0,
+      "borderRadius": "16px",
+      "padding": "24px",
+      "background": "rgba(255, 255, 255, 0.58)",
+      "shadow": "rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(23, 24, 28, 0.04) 0px -1px 0px 0px inset, rgba(23, 24, 28, 0.05) 0px 1px 2px 0px, rgba(23, 24, 28, 0.12) 0px 8px 24px -10px"
+    },
+    "inputs": [
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(23, 24, 28)",
+        "background": "rgba(255, 255, 255, 0.58)",
+        "border": "rgba(23, 24, 28, 0.07)"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "width": 64,
+        "height": 20,
+        "fontSize": "12px",
+        "background": "rgb(246, 246, 248)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "渠道管理",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "深色模式",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "收起",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "DEdemo管理员",
+        "width": 114.921875,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(74, 76, 85)"
+      },
+      {
+        "text": "通用设置",
+        "width": 120.21875,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(15, 118, 110)"
+      },
+      {
+        "text": "登录条款",
+        "width": 120.234375,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(75, 85, 99)"
+      },
+      {
+        "text": "功能开关",
+        "width": 120.21875,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(75, 85, 99)"
+      },
+      {
+        "text": "安全与认证",
+        "width": 120.234375,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(75, 85, 99)"
+      },
+      {
+        "text": "用户默认值",
+        "width": 120.21875,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(75, 85, 99)"
+      }
+    ],
+    "bodyBackground": "rgb(244, 244, 241)",
+    "rootBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "dark",
+    "name": "login",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\dark-login.png",
+    "errors": [],
+    "path": "/login",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 2,
+    "cardCount": 0,
+    "firstCard": null,
+    "inputs": [
+      {
+        "width": 382,
+        "height": 42,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 382,
+        "height": 42,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "width": 34,
+        "height": 42,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(122, 122, 132)"
+      },
+      {
+        "text": "登录",
+        "width": 382,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "使用 Passkey 登录",
+        "width": 382,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(30, 30, 36, 0.78)",
+        "color": "rgb(244, 244, 246)"
+      }
+    ],
+    "bodyBackground": "rgb(11, 11, 13)",
+    "rootBackground": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "mode": "dark",
+    "name": "home",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\dark-home.png",
+    "errors": [],
+    "path": "/home",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 13,
+    "cardCount": 0,
+    "firstCard": null,
+    "inputs": [],
+    "buttons": [
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(122, 122, 132)"
+      },
+      {
+        "text": "立即开始",
+        "width": 164,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)"
+      }
+    ],
+    "bodyBackground": "rgb(11, 11, 13)",
+    "rootBackground": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "mode": "dark",
+    "name": "dashboard",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\dark-dashboard.png",
+    "errors": [],
+    "path": "/admin/dashboard",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 16,
+    "cardCount": 13,
+    "firstCard": {
+      "width": 268,
+      "borderRadius": "16px",
+      "padding": "16px",
+      "background": "rgba(30, 30, 36, 0.55)",
+      "shadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 10px 30px -12px"
+    },
+    "inputs": [],
+    "buttons": [
+      {
+        "text": "",
+        "width": 64,
+        "height": 20,
+        "fontSize": "12px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "渠道管理",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "浅色模式",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "收起",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "DEdemo管理员",
+        "width": 114.921875,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(243, 244, 246)"
+      },
+      {
+        "text": "分组定价设置批量折扣和冻结比例",
+        "width": 537,
+        "height": 64,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(243, 244, 246)"
+      },
+      {
+        "text": "近24小时",
+        "width": 132.421875,
+        "height": 38,
+        "fontSize": "14px",
+        "background": "rgb(28, 28, 32)",
+        "color": "rgb(209, 213, 219)"
+      },
+      {
+        "text": "刷新",
+        "width": 62,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(30, 30, 36, 0.78)",
+        "color": "rgb(244, 244, 246)"
+      },
+      {
+        "text": "按小时",
+        "width": 112,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgb(28, 28, 32)",
+        "color": "rgb(243, 244, 246)"
+      },
+      {
+        "text": "模型分布",
+        "width": 68,
+        "height": 24,
+        "fontSize": "12px",
+        "background": "rgb(20, 20, 23)",
+        "color": "rgb(244, 244, 246)"
+      }
+    ],
+    "bodyBackground": "rgb(11, 11, 13)",
+    "rootBackground": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "mode": "dark",
+    "name": "keys",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\dark-keys.png",
+    "errors": [],
+    "path": "/keys",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 7,
+    "cardCount": 2,
+    "firstCard": {
+      "width": 1120,
+      "borderRadius": "16px",
+      "padding": "0px",
+      "background": "rgba(30, 30, 36, 0.55)",
+      "shadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 10px 30px -12px"
+    },
+    "inputs": [
+      {
+        "width": 256,
+        "height": 42,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "width": 64,
+        "height": 20,
+        "fontSize": "12px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "渠道管理",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "浅色模式",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "收起",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "DEdemo管理员",
+        "width": 114.921875,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(243, 244, 246)"
+      },
+      {
+        "text": "",
+        "width": 54,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(30, 30, 36, 0.78)",
+        "color": "rgb(244, 244, 246)"
+      },
+      {
+        "text": "列设置",
+        "width": 98,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(30, 30, 36, 0.78)",
+        "color": "rgb(244, 244, 246)"
+      },
+      {
+        "text": "创建密钥",
+        "width": 124,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)"
+      },
+      {
+        "text": "全部分组",
+        "width": 160,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgb(28, 28, 32)",
+        "color": "rgb(243, 244, 246)"
+      },
+      {
+        "text": "全部状态",
+        "width": 160,
+        "height": 42,
+        "fontSize": "14px",
+        "background": "rgb(28, 28, 32)",
+        "color": "rgb(243, 244, 246)"
+      }
+    ],
+    "bodyBackground": "rgb(11, 11, 13)",
+    "rootBackground": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "mode": "dark",
+    "name": "settings",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\baseline\\dark-settings.png",
+    "errors": [],
+    "path": "/admin/settings",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 87,
+    "cardCount": 49,
+    "firstCard": {
+      "width": 0,
+      "borderRadius": "16px",
+      "padding": "24px",
+      "background": "rgba(30, 30, 36, 0.55)",
+      "shadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 10px 30px -12px"
+    },
+    "inputs": [
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      },
+      {
+        "width": 0,
+        "height": 0,
+        "fontSize": "14px",
+        "color": "rgb(244, 244, 246)",
+        "background": "rgba(30, 30, 36, 0.55)",
+        "border": "rgba(255, 255, 255, 0.08)"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "width": 64,
+        "height": 20,
+        "fontSize": "12px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "渠道管理",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "浅色模式",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "收起",
+        "width": 231,
+        "height": 40,
+        "fontSize": "14px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "",
+        "width": 36,
+        "height": 36,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "🇨🇳ZH",
+        "width": 76.28125,
+        "height": 36,
+        "fontSize": "14px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(180, 180, 188)"
+      },
+      {
+        "text": "DEdemo管理员",
+        "width": 114.921875,
+        "height": 48,
+        "fontSize": "16px",
+        "background": "rgb(26, 26, 30)",
+        "color": "rgb(243, 244, 246)"
+      },
+      {
+        "text": "通用设置",
+        "width": 120.21875,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(51, 65, 85, 0.95)",
+        "color": "rgb(153, 246, 228)"
+      },
+      {
+        "text": "登录条款",
+        "width": 120.234375,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(209, 213, 219)"
+      },
+      {
+        "text": "功能开关",
+        "width": 120.21875,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(209, 213, 219)"
+      },
+      {
+        "text": "安全与认证",
+        "width": 120.234375,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(209, 213, 219)"
+      },
+      {
+        "text": "用户默认值",
+        "width": 120.21875,
+        "height": 40,
+        "fontSize": "13px",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(209, 213, 219)"
+      }
+    ],
+    "bodyBackground": "rgb(11, 11, 13)",
+    "rootBackground": "rgba(0, 0, 0, 0)"
+  }
+]

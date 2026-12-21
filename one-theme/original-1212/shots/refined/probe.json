@@ -1,0 +1,202 @@
+[
+  {
+    "mode": "light",
+    "name": "login",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\light-login.png",
+    "errors": [],
+    "path": "/login",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 2,
+    "focusRing": "rgba(138, 77, 255, 0.14) 0px 0px 0px 4px",
+    "cardCount": 0,
+    "visibleInputs": 2,
+    "visibleButtons": 3,
+    "bodyBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "home",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\light-home.png",
+    "errors": [],
+    "path": "/home",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 13,
+    "focusRing": "rgba(255, 255, 255, 0.55) 0px 1px 0px 0px inset, rgba(40, 10, 90, 0.25) 0px -1px 1px 0px inset, rgba(138, 77, 255, 0.55) 0px 6px 18px -6px, rgba(40, 10, 90, 0.2) 0px 1px 2px 0px",
+    "cardCount": 0,
+    "visibleInputs": 0,
+    "visibleButtons": 3,
+    "bodyBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "dashboard",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\light-dashboard.png",
+    "errors": [],
+    "path": "/admin/dashboard",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 16,
+    "focusRing": "none",
+    "cardCount": 13,
+    "visibleInputs": 0,
+    "visibleButtons": 15,
+    "bodyBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "keys",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\light-keys.png",
+    "errors": [],
+    "path": "/keys",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 7,
+    "focusRing": "rgba(255, 255, 255, 0.55) 0px 1px 0px 0px inset, rgba(40, 10, 90, 0.25) 0px -1px 1px 0px inset, rgba(138, 77, 255, 0.55) 0px 6px 18px -6px, rgba(40, 10, 90, 0.2) 0px 1px 2px 0px",
+    "cardCount": 2,
+    "visibleInputs": 1,
+    "visibleButtons": 51,
+    "bodyBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "light",
+    "name": "settings",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\light-settings.png",
+    "errors": [],
+    "path": "/admin/settings",
+    "width": 1440,
+    "theme": {
+      "className": "one-theme",
+      "stored": "light",
+      "background": "rgb(244, 244, 241)",
+      "ink": "rgb(74, 76, 85)"
+    },
+    "backdropCount": 87,
+    "focusRing": "rgba(15, 23, 42, 0.08) 0px 8px 18px 0px, rgba(255, 255, 255, 0.92) 0px 1px 0px 0px inset",
+    "cardCount": 49,
+    "visibleInputs": 8,
+    "visibleButtons": 23,
+    "bodyBackground": "rgb(244, 244, 241)"
+  },
+  {
+    "mode": "dark",
+    "name": "login",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\dark-login.png",
+    "errors": [],
+    "path": "/login",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 2,
+    "focusRing": "rgba(138, 77, 255, 0.14) 0px 0px 0px 4px",
+    "cardCount": 0,
+    "visibleInputs": 2,
+    "visibleButtons": 3,
+    "bodyBackground": "rgb(11, 11, 13)"
+  },
+  {
+    "mode": "dark",
+    "name": "home",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\dark-home.png",
+    "errors": [],
+    "path": "/home",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 13,
+    "focusRing": "rgba(255, 255, 255, 0.55) 0px 1px 0px 0px inset, rgba(40, 10, 90, 0.25) 0px -1px 1px 0px inset, rgba(138, 77, 255, 0.55) 0px 6px 18px -6px, rgba(40, 10, 90, 0.2) 0px 1px 2px 0px",
+    "cardCount": 0,
+    "visibleInputs": 0,
+    "visibleButtons": 3,
+    "bodyBackground": "rgb(11, 11, 13)"
+  },
+  {
+    "mode": "dark",
+    "name": "dashboard",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\dark-dashboard.png",
+    "errors": [],
+    "path": "/admin/dashboard",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 16,
+    "focusRing": "none",
+    "cardCount": 13,
+    "visibleInputs": 0,
+    "visibleButtons": 15,
+    "bodyBackground": "rgb(11, 11, 13)"
+  },
+  {
+    "mode": "dark",
+    "name": "keys",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\dark-keys.png",
+    "errors": [],
+    "path": "/keys",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 7,
+    "focusRing": "rgba(255, 255, 255, 0.55) 0px 1px 0px 0px inset, rgba(40, 10, 90, 0.25) 0px -1px 1px 0px inset, rgba(138, 77, 255, 0.55) 0px 6px 18px -6px, rgba(40, 10, 90, 0.2) 0px 1px 2px 0px",
+    "cardCount": 2,
+    "visibleInputs": 1,
+    "visibleButtons": 51,
+    "bodyBackground": "rgb(11, 11, 13)"
+  },
+  {
+    "mode": "dark",
+    "name": "settings",
+    "file": "C:\\Users\\Administrator\\orca\\workspaces\\sub2api\\sub2api-redesign\\one-theme\\original-1212\\shots\\refined\\dark-settings.png",
+    "errors": [],
+    "path": "/admin/settings",
+    "width": 1440,
+    "theme": {
+      "className": "dark one-theme",
+      "stored": "dark",
+      "background": "rgba(0, 0, 0, 0)",
+      "ink": "rgb(243, 244, 246)"
+    },
+    "backdropCount": 87,
+    "focusRing": "rgba(0, 0, 0, 0.22) 0px 12px 26px 0px, rgba(255, 255, 255, 0.08) 0px 1px 0px 0px inset",
+    "cardCount": 49,
+    "visibleInputs": 8,
+    "visibleButtons": 23,
+    "bodyBackground": "rgb(11, 11, 13)"
+  }
+]

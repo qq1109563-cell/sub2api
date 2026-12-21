@@ -1,0 +1,43 @@
+/* 12-12 one-theme precision layer. This is an additive local review variant. */
+:root { --ot-refine-line: #deded9; --ot-refine-focus: #3a4cc4; --ot-refine-accent: #3a4cc4; }
+:root.dark { --ot-refine-line: #363640; --ot-refine-focus: #a3b1f6; }
+
+/* Keep the original white / dark surfaces and logo gradient while making the layout rhythm explicit. */
+body header:not(#ot) { min-height: 64px !important; }
+body :is(.sidebar, aside) { border-right-color: var(--line) !important; }
+body .sidebar-link { min-height: 40px !important; margin-block: 2px !important; }
+body main { min-width: 0; }
+
+/* Forms use one field height, one focus ring and a visible label/value gap. */
+body :is(input.input, select.input, textarea.input, .select-trigger) { border-color: var(--ot-refine-line) !important; }
+body :is(input.input, select.input, .select-trigger) { min-height: 42px !important; }
+body :is(input.input, select.input, textarea.input, .select-trigger):focus,
+body :is(input.input, select.input, textarea.input, .select-trigger):focus-visible {
+  border-color: var(--ot-refine-focus) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ot-refine-focus) 17%, transparent) !important;
+}
+body .input-label { margin-bottom: 7px !important; font-size: 13px !important; line-height: 18px !important; }
+body .input-hint { margin-top: 5px !important; font-size: 12px !important; line-height: 17px !important; }
+
+/* Buttons keep the original gradient but align states and text vertically. */
+body .btn { min-height: 40px !important; line-height: 20px !important; }
+body .btn.btn-sm { min-height: 32px !important; }
+body .btn:disabled { cursor: not-allowed; }
+body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):focus-visible { outline: 2px solid var(--ot-refine-focus) !important; outline-offset: 3px !important; }
+
+/* Cards and tables get a consistent 16px inset and a stable header/body separation. */
+body :is(.card, .stat-card, .table-container, .table-wrapper) { border-color: var(--line) !important; }
+body :is(.card-header, .table-header) { min-height: 56px; }
+body table thead th { height: 48px !important; padding-block: 12px !important; font-size: 13px !important; }
+body table tbody td { min-height: 56px; padding-block: 14px !important; }
+
+/* Settings tabs remain horizontal on desktop and scroll cleanly on narrow screens. */
+body .settings-tabs-shell { top: 4.75rem !important; }
+body .settings-tabs-scroll { scrollbar-width: none; }
+body .settings-tab { min-height: 40px !important; }
+@media (max-width: 700px) {
+  body .settings-tabs-shell { margin-inline: -8px !important; }
+  body .settings-tab { min-width: 7rem !important; }
+  body .card, body .stat-card, body .table-container, body .table-wrapper { border-radius: 12px !important; }
+  body .btn { min-height: 40px !important; }
+}

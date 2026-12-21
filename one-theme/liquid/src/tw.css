@@ -1,0 +1,7 @@
+/* Tailwind v4 for the kit's own class names only (no preflight: sub2api keeps its Tailwind 3 base). */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@custom-variant dark (&:where(.dark, .dark *));
+@source "../vendor/liquid-glass/glass-{layer,lens,action-button}.tsx";
+@source "../vendor/liquid-glass/controls/{Switch,Checkbox,shared}.{ts,tsx}";
+@source "./main.tsx";

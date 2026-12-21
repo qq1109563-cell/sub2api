@@ -1,0 +1,166 @@
+/* one-theme liquid — glass on the controls only, plain panels everywhere else.
+   base.css (above this file in the bundle) is the flat look of variant A: solid surfaces, thin lines,
+   no blur, no glow, no grid, no pointer light. This file adds:
+   - the colour backdrop of the public pages (sign-in, home), for clear glass to bend;
+   - control sizes (one height per row: 40 px in the app, 48 px on the public pages);
+   - what a control looks like before and without the glass (the CSS fallback, no WebGL2);
+   - what the kit's glass needs from the page (hosts, the lens highlight, hidden originals). */
+
+:root {
+  --lg-brand: #5a36f0;          /* tinted main button, selected state */
+  --lg-brand-ink: #ffffff;
+  --lg-sel: #e9e3ff;            /* the flat highlight the lens settles into */
+  --lg-sel-ink: #3d22b0;
+  --lg-neutral: #ffffff;        /* tinted secondary button / field on a flat panel */
+  --lg-field-line: #d9d9d3;
+  --lg-focus: #385b7c;
+  --lg-row: 40px;
+  --lg-backdrop:
+    linear-gradient(119deg, transparent 42%, rgba(255,255,255,.59) 42% 51%, transparent 51%),
+    linear-gradient(145deg, #a6c6e3 0%, #e5ebef 37%, #f7eddb 62%, #b2d9ce 100%);
+}
+:root.dark {
+  --lg-brand: #6f51ff;
+  --lg-sel: #2a2346;
+  --lg-sel-ink: #ece6ff;
+  --lg-neutral: #1d1d22;
+  --lg-field-line: #34343a;
+  --lg-focus: #a1bed8;
+  --lg-backdrop:
+    linear-gradient(119deg, transparent 42%, rgba(183,212,235,.13) 42% 51%, transparent 51%),
+    linear-gradient(145deg, #203e5b 0%, #172636 38%, #302720 64%, #163e3c 100%);
+}
+
+/* ---------- no fake glass anywhere: panels are plain ---------- */
+body :is(header, aside, .sidebar, .card, .card-glass, .glass, .glass-card, .stat-card, .table-container, .table-wrapper, .modal-overlay, [class*="backdrop-blur"]):not([data-glass-host]):not(#lg) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body header:not(#ot):not(#lg) { background: var(--surface) !important; }
+body .modal-overlay:not(#ot) { background: rgba(10, 10, 11, .32) !important; }
+:root.dark body .modal-overlay:not(#ot) { background: rgba(0, 0, 0, .6) !important; }
+body [class*="animate-pulse"]:not(.skeleton):not([class*="bg-gray"]) { animation: none !important; }
+
+/* ---------- public pages: one colour backdrop, the form sits on it ---------- */
+:root[data-lg-scene="public"] body .absolute.inset-0.bg-gradient-to-br[class*="from-gray-50"]:not(#ot) {
+  display: block !important; background: var(--lg-backdrop) !important; }
+:root[data-lg-scene="public"] body #app > div.min-h-screen:not(:has(> .absolute.inset-0.bg-gradient-to-br)):not(#ot),
+:root[data-lg-scene="public"] body #app > div > div.min-h-screen:not(:has(> .absolute.inset-0.bg-gradient-to-br)):not(#ot) {
+  background: var(--lg-backdrop) !important; background-attachment: scroll !important; }
+:root[data-lg-scene="public"] body .card-glass.p-8:not(#ot):not(#ot2):not(#ot3):not(#lg) {
+  background: transparent !important; border-color: transparent !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+:root[data-lg-scene="public"] body :is(h1, h2, .input-label):not(#lg) { color: #16121f !important; }
+:root[data-lg-scene="public"] body :is(p, .text-gray-500, .text-gray-400, .text-xs):not(#lg) { color: #3b3747 !important; }
+:root.dark[data-lg-scene="public"] body :is(h1, h2, .input-label):not(#lg) { color: #ffffff !important; }
+:root.dark[data-lg-scene="public"] body :is(p, .text-gray-500, .text-gray-400, .text-xs):not(#lg) { color: #c9c4d8 !important; }
+:root[data-lg-scene="public"] body a.text-primary-600:not(#lg) { color: var(--lg-focus) !important; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-lg-scene="public"] { --lg-row: 48px; }
+/* Home: the hero sits on the backdrop; feature cards stay plain panels. */
+:root[data-lg-scene="public"] body header:not(#ot):not(#lg) { background: transparent !important; border-bottom-color: transparent !important; }
+
+/* ---------- one height per row ---------- */
+body .btn:not(.btn-sm):not(.btn-xs):not(#lg) { height: var(--lg-row); padding-top: 0 !important; padding-bottom: 0 !important; }
+body .btn.btn-sm:not(#lg) { height: 32px; padding-top: 0 !important; padding-bottom: 0 !important; }
+body .btn.btn-lg:not(#lg) { height: 48px; }
+body :is(input.input, .select-trigger, select.input):not(#lg) { height: var(--lg-row) !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+body .select-trigger:not(#lg), body :has(> .absolute > svg) > input.input:not(#lg) { height: 48px !important; }
+body :has(> .select-trigger, > * > .select-trigger, > * > * > .select-trigger) > .btn:not(.btn-xs):not(#lg) { height: 48px; }
+:root[data-lg-scene="public"] body :is(input.input, .select-trigger, select.input):not(#ot):not(#lg) { border-radius: 999px !important; }
+
+/* ---------- buttons: the CSS look (first paint, and without WebGL2) ---------- */
+body .btn { border-radius: 999px !important; font-weight: 600 !important; }
+body :is(.btn-primary, a[class~="bg-primary-500"], a[class~="bg-primary-600"], a[class*="from-primary-"], button[class~="bg-primary-500"], button[class~="bg-primary-600"], .lg-action):not(.switch):not([role="switch"]):not(#ot):not(#lg) {
+  background: var(--lg-brand) !important; background-image: none !important; color: var(--lg-brand-ink) !important; border: 0 !important; box-shadow: none !important; }
+body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):not([data-glass-ready]):not(#ot):not(#lg):hover { filter: brightness(1.06); }
+body :is(.btn-primary, .lg-action):disabled:not(#ot):not(#lg) { opacity: .55 !important; }
+body :is([data-lg-primary], .lg-action):focus-visible:not(#ot):not(#lg) { outline: 2px solid var(--lg-focus) !important; outline-offset: 3px; }
+body .btn-secondary:not(#ot):not(#ot2):not(#lg) { background: var(--lg-neutral) !important; color: var(--ink) !important; border: 1px solid var(--line-2) !important; }
+:root[data-lg-scene="public"] body .btn-secondary:not(#ot):not(#ot2):not(#lg) { background: rgba(255,255,255,.55) !important; border-color: rgba(23,24,28,.12) !important; }
+:root.dark[data-lg-scene="public"] body .btn-secondary:not(#ot):not(#ot2):not(#lg) { background: rgba(255,255,255,.10) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
+
+/* ---------- fields ---------- */
+body :is(input.input, select.input):not(#ot):not(#lg) { background: var(--lg-neutral) !important; border: 1px solid var(--lg-field-line) !important; }
+:root[data-lg-scene="public"] body input.input:not(#ot):not(#lg) { background: rgba(255,255,255,.6) !important; border-color: rgba(23,24,28,.12) !important; }
+:root.dark[data-lg-scene="public"] body input.input:not(#ot):not(#lg) { background: rgba(10,10,14,.45) !important; border-color: rgba(255,255,255,.16) !important; color: #fff !important; }
+body :is(input.input, textarea.input, select.input, .select-trigger):not(#ot):not(#lg):focus-visible,
+body :is(input.input, textarea.input):not(#ot):not(#lg):focus { border-color: var(--lg-focus) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--lg-focus) 28%, transparent) !important; outline: none !important; }
+body .select-trigger:not(#ot):not(#lg) { background: var(--lg-neutral) !important; border: 1px solid var(--lg-field-line) !important; border-radius: 12px !important; display: flex; align-items: center; }
+
+/* ---------- switches and checkboxes: the CSS look ---------- */
+body button[role="switch"][aria-checked="true"]:not(#ot):not(#lg) { background: var(--lg-brand) !important; }
+body :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--lg-brand); }
+
+/* ---------- tabs and sidebar: selected state ---------- */
+body .sidebar-link:not(#lg) { border-radius: 10px !important; }
+body :is(.sidebar-link-active, .sidebar-link-active:hover):not(#lg) { background: var(--lg-sel) !important; color: var(--lg-sel-ink) !important; }
+body .sidebar-link-active svg:not(#lg) { color: var(--lg-sel-ink) !important; }
+body .sidebar-link-active::after { display: none !important; }
+body [role="tab"][aria-selected="true"]:not(#lg) { background: var(--lg-sel) !important; color: var(--lg-sel-ink) !important; box-shadow: none !important; }
+body .settings-tabs-shell:not(#lg) { padding: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+body .settings-tabs-scroll:not(#lg) { padding: 4px; }
+body .settings-tabs:not(#lg) { gap: 4px; background: var(--soft) !important; border-radius: 999px; padding: 4px; }
+body .settings-tab:not(#lg) { min-height: 32px; height: 32px; border-radius: 999px; transition: color .2s; }
+body .settings-tab:focus-visible:not(#lg) { outline: 2px solid var(--lg-focus); outline-offset: -2px; box-shadow: none !important; }
+body .settings-tab[aria-selected="true"]:not(#lg) { border-color: transparent !important; }
+body .settings-tab::before, body .settings-tab::after { display: none !important; }
+body .settings-tab-icon:not(#lg) { background: transparent !important; color: inherit !important; box-shadow: none !important; }
+body .settings-save-dock:not(#lg) { background: var(--surface) !important; border-color: var(--line) !important; box-shadow: none !important; backdrop-filter: none !important; }
+
+/* ---------- dialog: rises the way GlassDialog's pane does (its MOTION curve, glass-dialog.tsx) ---------- */
+body .modal-content:not(#ot):not(#lg) { border-radius: 28px !important; }
+body .modal-enter-active .modal-content { transition: opacity .2s ease-out, transform .6s linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1) !important; }
+body .modal-enter-from .modal-content { transform: translateY(16px) scale(.92) !important; opacity: 0 !important; }
+body .modal-leave-active .modal-content { transition: opacity .15s cubic-bezier(0.23,1,0.32,1), transform .15s cubic-bezier(0.23,1,0.32,1) !important; }
+body .modal-leave-to .modal-content { transform: scale(.97) !important; opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { body :is(.modal-enter-active, .modal-leave-active) .modal-content { transition: opacity .15s ease-out !important; transform: none !important; } }
+
+/* =====================================================================
+   With the glass (html[data-lg="on"]): what the kit needs from the page
+   ===================================================================== */
+
+/* A host's own fill goes when its glass draws (GLASS_CSS does it too; these beat base.css's ids). */
+body [data-glass-host][data-glass-ready]:not(#ot):not(#ot2):not(#ot3):not(#lg) {
+  background: transparent !important; background-image: none !important; border-color: transparent !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important; }
+body [data-glass-host]:where([data-lg-button], [data-lg-group], [data-lg-pane], [data-lg-select], [data-lg-lens], .lg-action) { position: relative; isolation: isolate; }
+body .select-dropdown-portal[data-lg-pane]:not(#lg) { position: fixed; }
+
+/* Clear glass on the public pages: the text takes the glass's own tone. */
+body [data-glass-host][data-glass-tone="dark"]:not([data-lg-button="tinted"]):not(.lg-action):not(#lg) { color: #fff !important; }
+body [data-glass-host][data-glass-tone="light"]:not([data-lg-button="tinted"]):not(.lg-action):not(#lg) { color: #16121f !important; }
+
+/* Fields: the glass span lies under the input; the input itself goes clear once the glass draws. */
+:has(> [data-lg-field]) { isolation: isolate; }
+[data-lg-field] { position: absolute !important; display: block; isolation: isolate; pointer-events: none; z-index: 0; }
+[data-lg-on-glass] { position: relative; z-index: 1; }
+body [data-lg-field][data-glass-ready] + .input:not(#ot):not(#lg) { background-color: transparent !important; border-color: transparent !important; }
+body [data-lg-field][data-glass-ready] + .input:not(#ot):not(#lg):focus { border-color: transparent !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--lg-focus) 55%, transparent) !important; }
+body [data-lg-field][data-glass-ready] + .input.input-error:not(#ot):not(#lg) { border-color: var(--danger) !important; }
+[data-lg-field="tinted"] { background: var(--lg-neutral); }
+[data-lg-select][data-glass-host] > * { position: relative; }
+
+/* Tinted glass takes its colour from the host's background: give each a plain colour. */
+body [data-lg-button="tinted"]:is(.btn-secondary):not(#ot):not(#ot2):not(#lg) { background-color: var(--lg-neutral) !important; }
+body [data-lg-group]:not(#lg) { background: var(--lg-neutral) !important; border-radius: 999px !important; box-shadow: none !important; padding: 0 4px; height: 40px; align-items: center; }
+body [data-lg-group] > :is(button, a, span):not(#lg) { background: transparent !important; border-color: transparent !important; border-radius: 999px !important; height: 32px; }
+body [data-lg-group][data-glass-ready] > :is(button, a, span)[aria-current="page"]:not(#lg) { background: var(--lg-sel) !important; color: var(--lg-sel-ink) !important; }
+
+/* The lens: the flat highlight in the selected option, and labels over it. */
+[data-glass-highlight] { position: absolute; inset: 0; border-radius: inherit; background: var(--lg-sel); pointer-events: none; z-index: 0; }
+[data-lg-lens] [role="tab"] { position: relative; }
+[data-lg-lens] [role="tab"] > :not([data-glass-highlight]) { position: relative; z-index: 1; }
+:root[data-lg="on"] body [data-lg-lens] [role="tab"][aria-selected="true"]:not(#lg) { background: transparent !important; }
+[data-glass-moving] [data-glass-highlight] { opacity: 0; }
+:root[data-lg="on"] body [data-glass-traveling] [aria-selected="true"]:not(#lg) { color: var(--ink-2) !important; }
+
+/* Replaced originals stay in the DOM (Vue still owns them) but are not shown. */
+:root[data-lg="on"] [data-lg-replaced] { display: none !important; }
+[data-lg-island] { display: inline-flex; vertical-align: middle; align-items: center; }
+[data-lg-island="action"] { display: flex; width: 100%; }
+[data-lg-island="root"] { display: contents; }
+/* The kit's Switch and Checkbox carry a visible label; sub2api prints its own beside them. */
+[data-lg-island="switch"] label, [data-lg-island="checkbox"] label {
+  position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
+[data-lg-island="switch"] > div, [data-lg-island="checkbox"] > div { gap: 0 !important; }
+[data-lg-island="switch"] { justify-content: center; }
+.lg-action { height: 48px; display: inline-flex; align-items: center; border-radius: 999px; font-weight: 600; }
+/* Icons laid over a field (mail, lock, the eye) stay above its glass. */
+:has(> input.input) > .absolute:not([data-lg-field]) { z-index: 2; }

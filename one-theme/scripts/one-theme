@@ -1,0 +1,35 @@
+#!/bin/bash
+# one-theme controls the nginx-injected theme for the configured site.
+set -euo pipefail
+DIR=${ONE_THEME_DIR:-/opt/one-theme}
+INJECT=${ONE_THEME_INJECT:-/etc/nginx/snippets/one-theme-inject.conf}
+command=${1:-status}
+case "$command" in
+  on|off|status)
+    if [[ -z "${ONE_THEME_SITE:-}" ]]; then
+      echo 'one-theme: ONE_THEME_SITE must be set to the site hostname, for example theme.example.com' >&2
+      exit 64
+    fi
+    ;;
+esac
+LINE='sub_filter_once on; sub_filter '\''</head>'\'' '\''<link rel="stylesheet" href="/_theme/palette.css"><link rel="stylesheet" href="/_theme/theme.css"><script src="/_theme/theme.js"></script></head>'\'';'
+reload() { nginx -t -q && systemctl reload nginx; }
+case "$command" in
+  refresh)
+    python3 -I "$DIR/gen_palette.py" http://127.0.0.1:8080 "$DIR/public/palette.css" "${@:2}"
+    ;;
+  on)
+    printf '%s\n' "$LINE" > "$INJECT"; reload; echo 'theme ON'
+    ;;
+  off)
+    printf '# one-theme disabled %s\n' "$(date '+%F %T')" > "$INJECT"; reload; echo 'theme OFF'
+    ;;
+  status)
+    if grep -q sub_filter "$INJECT" 2>/dev/null; then echo 'theme: ON'; else echo 'theme: OFF'; fi
+    echo "site: $ONE_THEME_SITE"
+    echo "palette: $(head -c 160 "$DIR/public/palette.css" 2>/dev/null | head -1)"
+    systemctl list-timers one-theme-refresh.timer --no-pager 2>/dev/null | sed -n 2p
+    if curl -s -m 8 --resolve "$ONE_THEME_SITE:443:127.0.0.1" "https://$ONE_THEME_SITE/" | grep -q '/_theme/theme.css'; then echo 'live html: injected'; else echo 'live html: NOT injected'; fi
+    ;;
+  *) printf '%s\n' 'usage: ONE_THEME_SITE=theme.example.com one-theme status|on|off' '       one-theme refresh [--force]' >&2; exit 1 ;;
+esac

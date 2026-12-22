@@ -1,43 +1,173 @@
-/* 12-12 one-theme precision layer. This is an additive local review variant. */
-:root { --ot-refine-line: #deded9; --ot-refine-focus: #3a4cc4; --ot-refine-accent: #3a4cc4; }
-:root.dark { --ot-refine-line: #363640; --ot-refine-focus: #a3b1f6; }
+/* one-theme 精修层 r2：叠加在 palette.css + theme.css 之后，只改外观。
+   保留原版的米白底、logo 渐变和细字标题；卡片、弹窗、下拉改为实底，去掉看不清和错色的地方。
+   :not(#ot):not(#ot2) 只用来压过 theme.css 里同样写法的 !important 规则。 */
 
-/* Keep the original white / dark surfaces and logo gradient while making the layout rhythm explicit. */
-body header:not(#ot) { min-height: 64px !important; }
-body :is(.sidebar, aside) { border-right-color: var(--line) !important; }
+/* ---------- 1. 变量：玻璃 → 实底 ---------- */
+:root {
+  --ink-3: #6b6d78;
+  --line: #e5e5df; --line-2: #d2d2ca; --field: #d8d8d0;
+  --glass: #ffffff; --glass-strong: #ffffff; --glass-edge: var(--line); --glass-line: var(--line);
+  --glass-blur: none;
+  --glass-shadow: 0 1px 2px rgba(23, 24, 28, .04);
+  --pop: 0 16px 40px -12px rgba(23, 24, 28, .22), 0 2px 6px rgba(23, 24, 28, .05);
+  --btn-glass: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 70%), var(--logo-grad);
+  --btn-glass-h: linear-gradient(180deg, rgba(20, 0, 60, .10), rgba(20, 0, 60, .10)), var(--logo-grad);
+  --btn-shadow: 0 1px 2px rgba(40, 10, 90, .18), 0 6px 14px -8px rgba(106, 69, 255, .55);
+  --num-grad: var(--logo-grad);
+  --head: rgba(255, 255, 255, .86);
+  --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, "Roboto Mono", ui-monospace, monospace;
+}
+:root.dark {
+  --bg: #0d0d10; --surface: #17171b; --soft: #1f1f25; --soft-2: #1b1b20; --active: #26262d;
+  --ink-3: #9a9aa6;
+  --line: #2a2a32; --line-2: #3a3a44; --field: #383842;
+  --glass: #17171b; --glass-strong: #1c1c21; --glass-edge: var(--line); --glass-line: var(--line);
+  --glass-shadow: none;
+  --pop: 0 20px 48px -12px rgba(0, 0, 0, .7);
+  --num-grad: linear-gradient(100deg, #8f9bff 0%, #b79aff 55%, #ff8fc0 100%);
+  --head: rgba(17, 17, 21, .86);
+}
+
+/* ---------- 2. 页面底与通用表面 ---------- */
+:root.dark body #app :is(div, main).min-h-screen:not(#ot):not(#ot2) { background: transparent !important; }
+body :is(.card, .stat-card, .group.rounded-2xl.border):not(#ot):not(#ot2):hover { box-shadow: var(--glass-shadow) !important; }
+body :is(.group.rounded-2xl.border):not(#ot):not(#ot2):hover { border-color: var(--line-2) !important; }
+body :is(table, .card, .stat-card) { font-variant-numeric: tabular-nums; }
+body :is(code, pre, kbd, samp, .font-mono, .terminal-window, .terminal-window *):not(#ot) { font-family: var(--mono) !important; font-variant-ligatures: none; }
+
+/* theme.css 的 [class*="p-2"] 会误伤 gap-2，把普通行内按钮变成浮起的小方块 */
+body .card :is(.rounded-lg, .rounded-xl)[class*="gap-2"]:not([class~="p-2"]):not([class~="p-2.5"]):not([class*="h-9"]):not([class*="h-10"]):not(.select-trigger):not(.input):not(.btn):not(#ot):not(#ot2) {
+  background-color: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+body .card button:is(.rounded-lg, .rounded-xl)[class*="gap-2"]:not([class~="p-2"]):not(.select-trigger):not(.btn):not(#ot):not(#ot2):hover { background-color: var(--soft) !important; }
+
+/* 深色：hover:bg-gray-100 被当成常驻底色，只在真正悬停时显示 */
+:root.dark body :is([class*="hover:bg-gray-100"], [class*="hover:bg-gray-50"]):not([class*=" bg-"]):not([class^="bg-"]):not(:hover):not(#ot):not(#ot2) { background-color: transparent !important; }
+
+/* ---------- 3. 顶栏与侧栏 ---------- */
+body header:not(#ot):not(#ot2) { background: var(--head) !important; border-color: var(--line) !important;
+  -webkit-backdrop-filter: saturate(1.4) blur(14px) !important; backdrop-filter: saturate(1.4) blur(14px) !important; }
+body :is(.sidebar, aside):not(#ot):not(#ot2) { background: var(--surface) !important; border-right: 1px solid var(--line) !important; }
 body .sidebar-link { min-height: 40px !important; margin-block: 2px !important; }
+body :is(.sidebar-link-active, .sidebar-link-active:hover):not(#ot):not(#ot2) { background: var(--accent-bg) !important; box-shadow: none !important; color: var(--ink) !important; }
+body .sidebar-link-active:not(#ot):not(#ot2) svg { color: var(--accent) !important; }
 body main { min-width: 0; }
 
-/* Forms use one field height, one focus ring and a visible label/value gap. */
-body :is(input.input, select.input, textarea.input, .select-trigger) { border-color: var(--ot-refine-line) !important; }
-body :is(input.input, select.input, .select-trigger) { min-height: 42px !important; }
-body :is(input.input, select.input, textarea.input, .select-trigger):focus,
-body :is(input.input, select.input, textarea.input, .select-trigger):focus-visible {
-  border-color: var(--ot-refine-focus) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ot-refine-focus) 17%, transparent) !important;
-}
-body .input-label { margin-bottom: 7px !important; font-size: 13px !important; line-height: 18px !important; }
-body .input-hint { margin-top: 5px !important; font-size: 12px !important; line-height: 17px !important; }
+/* ---------- 4. 数字与统计卡 ---------- */
+body :is(.stat-card, .card) :is(p, span, div):is([class*="text-2xl"], [class*="text-3xl"], [class*="text-xl"]):is([class*="font-bold"], [class*="font-semibold"]):not(#ot):not(#ot2),
+body .stat-value:not(#ot):not(#ot2) { background-image: var(--num-grad) !important; letter-spacing: -.02em; }
+body .grid > .card.p-4 p.text-xl.font-bold:not(#ot) { font-size: 24px !important; line-height: 32px !important; }
+/* 图标底：统一浅紫底，不再是浮起的白方块 */
+body .card .rounded-lg:is([class~="p-2"], [class~="p-2.5"]):has(> svg):not(button):not(a):not(#ot):not(#ot2),
+body .stat-card :is(.stat-icon, [class*="stat-icon-"]):not(#ot):not(#ot2),
+body .group.rounded-2xl.border > .h-12.w-12:not(#ot):not(#ot2) {
+  background: var(--accent-bg) !important; border: 0 !important; box-shadow: none !important; }
+body .card .rounded-lg:is([class~="p-2"], [class~="p-2.5"]):not(button):not(a) > svg:not(#ot):not(#ot2),
+body .stat-card :is(.stat-icon, [class*="stat-icon-"]) svg:not(#ot):not(#ot2),
+body .group.rounded-2xl.border > .h-12.w-12 > svg:not(#ot):not(#ot2) { color: var(--accent) !important; }
 
-/* Buttons keep the original gradient but align states and text vertically. */
+/* 头像首字母不是数字：不套渐变文字，恢复底色 */
+body .card :is(div, span).items-center.justify-center:is([class*="rounded-"]):is([class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"]):is([class*="font-bold"], [class*="font-semibold"]):not(#ot):not(#ot2):not(#ot3) {
+  background: var(--accent-bg) !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+  color: var(--accent) !important; -webkit-text-fill-color: currentColor !important;
+  width: auto !important; aspect-ratio: 1; flex-shrink: 0; align-self: flex-start; }
+
+/* 快捷操作：整行浅底，图标与统计卡一致 */
+body .card :is(a, button):is(.rounded-lg, .rounded-xl) > .h-10.w-10:not(#ot):not(#ot2) { background: var(--accent-bg) !important; border: 0 !important; box-shadow: none !important; }
+body .card :is(a, button):is(.rounded-lg, .rounded-xl) > .h-10.w-10 > svg:not(#ot):not(#ot2) { color: var(--accent) !important; }
+
+/* 环形图 + 明细表：收小图、给列留间距，最后一列不再被切掉 */
+body .card:has(> .flex > .h-48.w-48.shrink-0) { container-type: inline-size; }
+body .card > .flex:has(> .h-48.w-48.shrink-0) { gap: 16px !important; }
+body .card > .flex > .h-48.w-48.shrink-0 { width: 120px !important; height: 120px !important; }
+body .card > .flex > .h-48.w-48.shrink-0 + div table :is(th, td):not([colspan]) { padding-left: 9px; white-space: nowrap; }
+body .card > .flex > .h-48.w-48.shrink-0 + div table :is(th, td):not([colspan]):first-child { padding-left: 0; }
+@container (max-width: 480px) {
+  body .card > .flex:has(> .h-48.w-48.shrink-0) { flex-direction: column !important; }
+  body .card > .flex > .h-48.w-48.shrink-0 { width: 152px !important; height: 152px !important; }
+  body .card > .flex > .h-48.w-48.shrink-0 + div table { font-size: 11px; }
+  body .card > .flex > .h-48.w-48.shrink-0 + div table :is(th, td):not([colspan]) { padding-left: 6px; }
+  body .card > .flex > .h-48.w-48.shrink-0 + div table td:first-child:not([colspan]) { max-width: 84px; }
+}
+
+/* ---------- 5. 按钮 ---------- */
 body .btn { min-height: 40px !important; line-height: 20px !important; }
 body .btn.btn-sm { min-height: 32px !important; }
 body .btn:disabled { cursor: not-allowed; }
-body :is(.btn-primary, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):focus-visible { outline: 2px solid var(--ot-refine-focus) !important; outline-offset: 3px !important; }
+body :is(.btn-secondary, header a[class~="bg-gray-900"][class~="rounded-full"]):not(#ot):not(#ot2) { border: 1px solid var(--line-2) !important; box-shadow: 0 1px 2px rgba(23, 24, 28, .04) !important; }
+body :is(.btn-secondary, header a[class~="bg-gray-900"][class~="rounded-full"]):not(#ot):not(#ot2):hover { background: var(--soft-2) !important; border-color: var(--ink-3) !important; }
+body .btn-danger:not(#ot):not(#ot2) { border: 1px solid var(--danger-line) !important; }
+body .btn-success:not(#ot):not(#ot2) { border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent) !important; }
+body :is(.btn, a[class*="bg-primary-500"], a[class*="bg-primary-600"], a[class*="from-primary"]):focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px !important; }
 
-/* Cards and tables get a consistent 16px inset and a stable header/body separation. */
-body :is(.card, .stat-card, .table-container, .table-wrapper) { border-color: var(--line) !important; }
-body :is(.card-header, .table-header) { min-height: 56px; }
-body table thead th { height: 48px !important; padding-block: 12px !important; font-size: 13px !important; }
-body table tbody td { min-height: 56px; padding-block: 14px !important; }
+/* ---------- 6. 表单 ---------- */
+body :is(input.input, select.input, textarea.input, .select-trigger, .date-picker-trigger):not(#ot):not(#ot2) { background: var(--surface) !important; border: 1px solid var(--field) !important; box-shadow: none !important; }
+body :is(input.input, select.input, .select-trigger):not(#ot) { min-height: 42px !important; }
+body :is(input.input, select.input, textarea.input, .select-trigger, .date-picker-trigger):not(:disabled):not(#ot):not(#ot2):hover { border-color: var(--line-2) !important; }
+body :is(input.input:focus, select.input:focus, textarea.input:focus, .select-trigger:focus, .select-trigger-open, .date-picker-trigger:focus, .date-picker-trigger-open, .date-picker-input:focus, .input-ring:focus):not(#ot):not(#ot2) {
+  border-color: var(--accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent) !important; }
+body .input-error:not(#ot):not(#ot2) { border-color: var(--danger) !important; }
+body .input-label { margin-bottom: 7px !important; font-size: 13px !important; line-height: 18px !important; }
+body .input-hint { margin-top: 5px !important; font-size: 12px !important; line-height: 17px !important; }
 
-/* Settings tabs remain horizontal on desktop and scroll cleanly on narrow screens. */
-body .settings-tabs-shell { top: 4.75rem !important; }
-body .settings-tabs-scroll { scrollbar-width: none; }
+/* ---------- 7. 弹窗与下拉：不透底 ---------- */
+body .modal-overlay:not(#ot):not(#ot2) { background: rgba(23, 24, 28, .36) !important; -webkit-backdrop-filter: blur(3px) !important; backdrop-filter: blur(3px) !important; }
+:root.dark body .modal-overlay:not(#ot):not(#ot2) { background: rgba(0, 0, 0, .62) !important; }
+body :is(.modal-content, .dropdown, [role="menu"], [role="listbox"], [class*="select-dropdown"], [class*="dropdown-menu"]):not(#ot):not(#ot2) {
+  background: var(--glass-strong) !important; border: 1px solid var(--line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: var(--pop) !important; }
+/* 下拉外壳里嵌的 listbox 不再套第二层边框和阴影 */
+body [class*="select-dropdown"] [role="listbox"]:not(#ot):not(#ot2) { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+body .modal-header > button:not(#ot):not(#ot2) { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+body .modal-header > button:not(#ot):not(#ot2):hover { background: var(--soft) !important; }
+
+/* ---------- 8. 表格与分页 ---------- */
+body .table-wrapper:not(#ot):not(#ot2) { scrollbar-gutter: auto !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+body .table-wrapper thead th { height: 46px !important; padding-block: 11px !important; font-size: 13px !important; }
+body .table-wrapper tbody td { padding-block: 13px !important; }
+body .table-wrapper :is(th, td):not(.sticky-col-left-first):not([colspan]):not(#ot) { padding-inline: 14px !important; }
+/* 固定列的边界：一条细线加很浅的过渡，替换原来的粗灰条 */
+body .is-scrollable :is(.sticky-col-left, .sticky-col-left-second):not(#ot)::after { width: 6px !important; background: linear-gradient(to right, var(--line) 1px, rgba(23, 24, 28, .035) 1px, transparent) !important; }
+body .is-scrollable .sticky-col-right:not(#ot)::before { width: 6px !important; background: linear-gradient(to left, var(--line) 1px, rgba(23, 24, 28, .035) 1px, transparent) !important; }
+body div:has(> div > nav[aria-label="Pagination"]):not(#ot):not(#ot2) { background: transparent !important; border-color: transparent !important; }
+body nav[aria-label="Pagination"] { gap: 6px; box-shadow: none !important; }
+body nav[aria-label="Pagination"] > button:not(#ot) { min-width: 36px; height: 36px; margin: 0 !important; padding: 0 10px !important; justify-content: center;
+  border: 1px solid var(--line) !important; border-radius: 10px !important; background: var(--surface) !important; }
+body nav[aria-label="Pagination"] > button[aria-current="page"]:not(#ot):not(#ot2) { background: var(--accent-bg) !important; border-color: transparent !important; color: var(--accent) !important; font-weight: 600; }
+
+/* ---------- 9. 设置页标签与保存按钮 ---------- */
+body .settings-tabs-shell:not(#ot):not(#ot2) { top: 4.75rem !important; margin-inline: 0 !important; background: var(--surface) !important; border: 1px solid var(--line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: var(--glass-shadow) !important; }
 body .settings-tab { min-height: 40px !important; }
-@media (max-width: 700px) {
-  body .settings-tabs-shell { margin-inline: -8px !important; }
+body .settings-tab:not(#ot)::before { background: var(--soft) !important; }
+body .settings-tab-active:not(#ot):not(#ot2) { background: var(--accent-bg) !important; border-color: transparent !important; color: var(--accent) !important; box-shadow: none !important; font-weight: 600; }
+body .settings-tab-active:not(#ot)::before, body .settings-tab-active:not(#ot)::after { display: none !important; }
+body .settings-tab-active .settings-tab-icon:not(#ot):not(#ot2) { background: transparent !important; color: var(--accent) !important; }
+body .settings-save-dock:not(#ot):not(#ot2) { padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---------- 10. 按需加载的样式里写死的官方青绿 → 主色（palette.css 只覆盖主样式文件） ---------- */
+body :is(.channel-tab-active, .toc-item.toc-active, .markdown-page-content a, .legal-document-content a, .plaza-description a):not(#ot):not(#ot2) { color: var(--accent) !important; }
+body .channel-tab-active:not(#ot) { border-color: var(--accent) !important; }
+body :is(.toc-item.toc-active, .select-option-selected, .date-picker-preset-active):not(#ot):not(#ot2) { background-color: var(--accent-bg) !important; }
+body :is(.select-option-selected, .date-picker-preset-active):not(#ot):not(#ot2) { color: var(--accent) !important; }
+body .date-picker-apply:not(#ot):not(#ot2) { background: var(--accent-h) !important; color: #fff !important; }
+:root.dark body .date-picker-apply:not(#ot):not(#ot2) { background: #6a45ff !important; }
+body .text-gradient:not(#ot) { background-image: var(--logo-grad) !important; }
+body .driver-active-element:not(#ot) { outline-color: color-mix(in srgb, var(--accent) 28%, transparent) !important; }
+
+/* ---------- 11. 标题与首页 ---------- */
+body h2:is([class*="text-3xl"], [class*="text-2xl"]):not(#ot) { font-weight: 600 !important; letter-spacing: -.01em; }
+body :is(.code-comment):not(#ot) { font-style: normal !important; }
+
+/* 浅色下的橙色小字加深，保证看得清 */
+:root:not(.dark) body :is(.text-orange-500, .text-orange-600):not(svg):not(#ot) { color: #c2410c !important; }
+:root:not(.dark) body :is(.text-amber-500, .text-amber-600):not(svg):not(#ot) { color: #b45309 !important; }
+
+/* ---------- 12. 手机 ---------- */
+@media (max-width: 767px) {
   body .settings-tab { min-width: 7rem !important; }
-  body .card, body .stat-card, body .table-container, body .table-wrapper { border-radius: 12px !important; }
-  body .btn { min-height: 40px !important; }
+  body .mobile-mode .table-scroll-container:not(#ot):not(#ot2) { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  body .mobile-mode .table-scroll-container .rounded-lg.border.p-4:not(#ot) { border-color: var(--line) !important; border-radius: 14px !important; }
+  /* 统计卡：图标移到右上角，金额不再折成三行 */
+  body .grid-cols-2 > .card.p-4:not(#ot) { position: relative; padding: 14px !important; }
+  body .grid-cols-2 > .card.p-4 > .flex.items-center.gap-3 > .rounded-lg:first-child:not(#ot):not(#ot2) { position: absolute; top: 12px; right: 12px; padding: 6px !important; }
+  body .grid-cols-2 > .card.p-4 > .flex.items-center.gap-3 > .rounded-lg:first-child > svg { width: 16px; height: 16px; }
+  body .grid-cols-2 > .card.p-4 p.text-xs { font-size: 11.5px; line-height: 17px; }
 }

@@ -6,6 +6,8 @@
 
 在 sub2api 0.2.28 上用过。
 
+新版外观「条条大路通模型」（二次元、液态玻璃）在 [rome/](rome/README.md)。
+
 ## 里面有什么
 
 - `theme/public/theme.css`：主题样式（白底、卡片、按钮、输入框等）

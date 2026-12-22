@@ -1,0 +1,27 @@
+@import "tailwindcss/theme.css" layer(theme);
+@custom-variant dark (&:where(.dark, .dark *));
+/* 颜色全部取自 theme.css 的变量，深浅色自动跟着走 */
+@theme inline {
+  --font-sans: var(--sans);
+  --color-ink: var(--ink); --color-mid: var(--ink2);
+  --color-candy: var(--candy); --color-on: var(--candy-ink); --color-soft: var(--candy-soft); --color-deep: var(--title);
+}
+/* 只在自己的容器里生效，不碰 sub2api 的样式 */
+#ot-rome { @tailwind utilities; }
+#ot-rome { color: var(--ink); font-family: var(--sans); font-variant-numeric: tabular-nums; }
+#ot-rome :is(p, figure, h1, h2) { margin: 0; }
+#ot-rome .title { font-family: var(--kl); font-weight: 400; letter-spacing: 0; color: var(--title); -webkit-text-stroke: 7px var(--title-edge); paint-order: stroke fill; }
+#ot-rome .shaft { background: repeating-linear-gradient(90deg, #fffaf6 0 9px, #f3dfe0 9px 13px); border: solid #dcb7bd; border-width: 0 2px; transition: height .5s; }
+#ot-rome .cap { height: 15px; background: #fff; border: 2px solid #dcb7bd; border-radius: 7px; }
+.dark #ot-rome :is(.shaft, .cap) { filter: brightness(.82); }
+#ot-rome .tabs { background-color: rgb(31 58 102 / .1); }
+.dark #ot-rome .tabs { background-color: rgb(255 255 255 / .1); }
+#ot-rome .tabs :has(> [data-glass-highlight]) { color: var(--candy-ink) !important; }
+#ot-rome .petal { position: absolute; top: 0; width: 18px; height: 12px; border-radius: 80% 10% 80% 30%; background: #ff8fb4; opacity: .75; animation: ot-fall var(--t) linear var(--d) infinite; }
+#ot-rome .bob { animation: ot-bob 3.4s ease-in-out infinite; }
+#ot-rome .march { animation: ot-march 26s linear infinite; }
+@keyframes ot-fall { from { transform: translate(0, -60px) rotate(0) } to { transform: translate(-220px, 105vh) rotate(420deg) } }
+@keyframes ot-bob { 50% { transform: translateY(-5px) } }
+@keyframes ot-march { to { transform: translateX(-50%) } }
+@media (prefers-reduced-motion: reduce) { #ot-rome .tabs :has(> [data-glass-highlight]) { color: var(--candy-ink) !important; }
+#ot-rome .petal { display: none } #ot-rome :is(.bob, .march) { animation: none } }

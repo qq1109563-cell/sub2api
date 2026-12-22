@@ -1,0 +1,61 @@
+# 条条大路通模型
+
+给 [sub2api](https://github.com/Wei-Shaw/sub2api) 换的一套二次元外观：浅蓝天、糖果粉、液态玻璃，十位“模型娘”坐着罗马马车出场。
+
+![首页](preview/home.webp)
+![仪表盘（演示数据）](preview/dashboard.webp)
+![账号管理（演示数据）](preview/accounts.webp)
+![深色仪表盘（演示数据）](preview/dashboard-dark.webp)
+
+## 特点
+
+- **不改 sub2api 一行代码。** 由 nginx 把样式和脚本插进网页，去掉那段配置就恢复原样。
+- **数据是真的。** 仪表盘上半部分读 sub2api 自己的接口，用的是当前登录者自己的令牌，不往别处发数据。原来的统计卡、筛选、图表都保留在下面。
+- **对不上就退回官方页面。** sub2api 升级后如果接口或页面结构变了，新画面会自动撤掉。
+- 支持深色模式、手机、中英文和“减少动态效果”。
+- 账号列表按平台显示头像，限流的在睡觉，出错的饿趴了。只加头像，不碰任何开关。
+
+在 sub2api 0.2.32 上使用。Chromium 和 WebKit 内核测过，Firefox 没测。
+
+## 文件
+
+- `theme/public/theme.css`：全站换肤，改颜色只改开头的变量
+- `theme/public/theme.js`：深浅色、背景、账号头像、图表配色，按需加载 `rome.js`
+- `theme/public/rome.js`、`rome.css`：首页和仪表盘，由 `app/` 编译得到
+- `theme/gen_palette.py`：读取网站正在用的 CSS，生成 `palette.css`
+- `theme/public/refine.css`：空文件，只为兼容旧的注入配置
+- `app/`：React 19 + Tailwind CSS 4 源码
+
+## 安装
+
+服务器步骤见上一级的 [README](../README.md)，把其中的 `theme/` 换成 `rome/theme/`。上传后执行一次：
+
+```bash
+one-theme refresh --force
+```
+
+上传前先备份 `/opt/one-theme`，回退就是把备份拷回去。
+
+`theme.js` 里有一条只适合人民币收款站点的处理：充值页金额前缀 `$` 改成 `¥`。不需要就删掉 `fixAmountPrefix`。
+
+## 改界面
+
+```bash
+cd app
+npm install
+npm run build   # 输出到 ../theme/public/rome.js 和 rome.css
+```
+
+## 来源和许可
+
+- 代码：沿用本仓库的许可证。
+- 液态玻璃组件 `app/src/components/liquid-glass/`：来自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)，MIT，见 `licenses/`。改动：减轻了按钮的内阴影，只保留用到的组件。
+- 字体：Outfit、站酷快乐体（只保留了标题用字），SIL OFL 1.1，见 `licenses/`。
+
+**`theme/public/img/` 和 `preview/` 里的图片不在上述许可范围内。**
+
+- 图片由 AI 生成，人物设计参考了社区流传的模型娘化形象，不是官方形象，和 OpenAI、Anthropic、深度求索等公司没有关系。
+- DeepSeek 鲸鱼娘原设：上善无形；女仆版：ZipZipPipe，标注为 CC BY-NC-SA 4.0（要署名、不可商用、相同方式共享）。其他几位多参考 ZipZipPipe 的设计，没有找到明确的授权说明。
+- 所以这些图片**没有授予任何使用许可**。要用在自己的站点，尤其是商业站点，请先取得原作者同意，或换成自己的图（文件名保持一致即可）。
+- 原作者如果不希望图片出现在这里，提 issue 就会移除。
+- 各模型名称和商标归各自公司所有。

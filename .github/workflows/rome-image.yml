@@ -111,7 +111,9 @@ jobs:
           # latest 只跟官方最新版走，手动补打旧版本时不动它
           TAGS="$TAG-$REV $TAG"
           [ "$TAG" = "$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)" ] && TAGS="$TAGS latest"
-          for t in $TAGS; do docker tag rome:test "$IMAGE:$t"; docker push -q "$IMAGE:$t"; done
+          # 新包的第一次推送可能被镜像库拒绝，隔一会儿重试
+          push() { for n in 1 2 3 4; do docker push "$1" 2>&1 | tail -3 && return 0; sleep $((n * 15)); done; return 1; }
+          for t in $TAGS; do docker tag rome:test "$IMAGE:$t"; push "$IMAGE:$t"; done
 
       - name: Close old alert
         if: success()

@@ -1,0 +1,10 @@
+[Unit]
+Description=Update sub2api when a new image is published
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/sub2api-update
+ExecStartPost=-/usr/local/sbin/one-theme refresh
+TimeoutStartSec=45min

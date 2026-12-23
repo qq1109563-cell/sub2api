@@ -1,0 +1,66 @@
+#!/bin/bash
+# sub2api 自动更新：有新镜像才动手。停程序 → 备份数据库和配置 → 换新版 → 不正常就恢复旧程序和旧数据库。
+# 日志：journalctl -u sub2api-update   手动更新：systemctl start sub2api-update
+set -euo pipefail
+umask 077
+exec </dev/null
+DIR=${DIR:-/opt/sub2api}
+BAK=${BAK:-/root/sub2api-backups}
+IMAGE=${IMAGE:-ghcr.io/wei-shaw/sub2api}
+C=${C:-sub2api}
+URL=${URL:-http://127.0.0.1:8080}
+PULL=${PULL:-1}
+TRIES=${TRIES:-120}
+export COMPOSE_PROJECT_NAME=$C
+KEEP=5
+PG=$C-postgres
+
+exec 9>"/run/lock/$C-update.lock"
+flock -n 9 || { echo "已有更新在跑"; exit 0; }
+cd "$DIR"
+mkdir -p "$BAK"
+healthy() { local i; for i in $(seq "$TRIES"); do curl -sf -m 4 "$URL/health" >/dev/null 2>&1 && curl -sf -m 4 "$URL/api/v1/settings/public" 2>/dev/null | grep '"code":0' >/dev/null && return 0; sleep 2; done; return 1; }
+# 在数据库容器里执行；U 是用户，D 是库名
+pg() { docker exec -i "$PG" sh -c 'U="$POSTGRES_USER"; D="$POSTGRES_DB"; '"$1"; }
+up() { docker compose up -d --no-deps --pull never sub2api; }
+
+OLD=$(docker inspect "$C" --format '{{.Image}}')
+[ "$PULL" = 0 ] || docker pull -q "$IMAGE:latest" >/dev/null
+NEW=$(docker image inspect "$IMAGE:latest" --format '{{.Id}}')
+if [ "$OLD" = "$NEW" ]; then echo "已是最新"; exit 0; fi
+if [ "$(cat "$BAK/failed-image" 2>/dev/null || true)" = "$NEW" ]; then docker tag "$OLD" "$IMAGE:latest"; echo "这个版本上次更新失败过，跳过，等下一个版本"; exit 0; fi
+[ "$(df -Pm "$BAK" | awk 'NR==2{print $4}')" -gt 2000 ] || { docker tag "$OLD" "$IMAGE:latest"; echo "磁盘空间不够，没有更新"; exit 1; }
+
+echo "开始更新 ${OLD:7:12} → ${NEW:7:12}"
+B="$BAK/$(date +%Y%m%d-%H%M%S)"; mkdir "$B"
+DATA=$(docker inspect "$C" --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Source}}{{end}}{{end}}')
+docker compose stop sub2api
+# 后台“一键更新”过的程序存在容器里，所以把整个容器存成镜像，退回时才是原来的版本
+if ! { [ -n "$DATA" ] && docker commit "$C" "$C-rollback:latest" >/dev/null \
+  && pg 'pg_dump -Fc -U "$U" -d "$D"' > "$B/db.dump" && pg 'pg_restore -l' < "$B/db.dump" | grep 'TABLE DATA' >/dev/null \
+  && tar czf "$B/data.tar.gz" --exclude=./logs -C "$DATA" . && cp -p docker-compose.yml .env "$B/"; }; then
+  rm -rf "$B"; docker tag "$OLD" "$IMAGE:latest"; docker compose start sub2api; echo "备份失败，没有更新"; exit 1
+fi
+if up && healthy; then
+  rm -f "$BAK/failed-image"
+  ls -1d "$BAK"/20*/ | sort -r | tail -n +$((KEEP + 1)) | xargs -r rm -rf --
+  docker images "$IMAGE" --filter dangling=true -q | sort -u | xargs -r docker rmi >/dev/null 2>&1 || true
+  echo "更新成功，备份 $B"; exit 0
+fi
+
+echo "新版不正常，恢复旧程序和旧数据库"
+echo "$NEW" > "$BAK/failed-image"
+docker compose logs --tail 20 sub2api || true
+docker compose rm -sf sub2api || true
+docker tag "$C-rollback:latest" "$IMAGE:latest"
+# 先恢复到新库，成功了再调换名字，原库在旧版本确认正常后才删
+if pg 'dropdb --if-exists -U "$U" "${D}_restore"; dropdb --if-exists -U "$U" "${D}_failed"; createdb -U "$U" -T template0 "${D}_restore"' \
+  && pg 'pg_restore --exit-on-error -U "$U" -d "${D}_restore"' < "$B/db.dump" \
+  && pg 'psql -v ON_ERROR_STOP=1 -q -U "$U" -d postgres -c "select pg_terminate_backend(pid) from pg_stat_activity where datname='"'\$D'"'" -c "alter database \"$D\" rename to \"${D}_failed\"" -c "alter database \"${D}_restore\" rename to \"$D\"" >/dev/null'; then
+  tar xzpf "$B/data.tar.gz" -C "$DATA"
+else
+  echo "数据库恢复失败，保留现有数据库"
+fi
+up
+if healthy; then pg 'dropdb --if-exists -U "$U" "${D}_failed"' || true; echo "已恢复旧版本"; else echo "恢复后仍不正常，需要人工处理，备份 $B"; fi
+exit 1

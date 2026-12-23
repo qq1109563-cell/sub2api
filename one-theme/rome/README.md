@@ -26,7 +26,30 @@
 - `theme/public/refine.css`：空文件，只为兼容旧的注入配置
 - `app/`：React 19 + Tailwind CSS 4 源码
 
-## 用现成镜像安装（推荐）
+## 一键安装（推荐）
+
+适用于全新的 Debian 12/13、Ubuntu 22.04/24.04，用 root 运行。装好就是“sub2api 官方程序 + 这套界面 + 每天自动更新”。
+
+有域名（先把域名解析到这台服务器，放行 80 和 443 端口），会自动申请 HTTPS 证书：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/qq1109563-cell/sub2api/main/one-theme/install.sh -o install.sh && bash install.sh 你的域名
+```
+
+没有域名，用 IP 访问：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/qq1109563-cell/sub2api/main/one-theme/install.sh -o install.sh && bash install.sh
+```
+
+- 装完会显示网址、管理员和初始密码，登录后马上改密码。
+- 装过 sub2api 的机器会拒绝运行，不会覆盖。中途断了，重新运行同一条命令就能接着装。
+- 自动更新前会停机备份数据库，新版不正常就自动退回。备份在 `/root/sub2api-backups`，留 5 份。立即更新：`systemctl start sub2api-update`；关掉自动更新：`systemctl disable --now sub2api-update.timer`。
+- 没装 Docker 时，会用 Docker 官方脚本安装；有域名时，会代你同意 Let's Encrypt 的服务条款。
+
+## 用现成镜像安装（暂不可用）
+
+> 镜像还没有发布，等仓库的 Actions 恢复后才能用。现在请用上面的一键安装。
 
 镜像 `ghcr.io/qq1109563-cell/sub2api-rome` 是“官方版本 + 这套界面”，只有 x86-64（amd64）版。在新服务器的空目录里执行：
 

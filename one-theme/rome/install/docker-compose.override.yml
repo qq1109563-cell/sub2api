@@ -1,4 +1,4 @@
 # 和官方 docker-compose.yml 放在同一目录，会自动合并，只替换镜像
 services:
   sub2api:
-    image: ghcr.io/qq1109563-cell/sub2api:latest
+    image: ghcr.io/qq1109563-cell/sub2api-rome:latest

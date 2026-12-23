@@ -28,7 +28,7 @@
 
 ## 用现成镜像安装（推荐）
 
-镜像 `ghcr.io/qq1109563-cell/sub2api` 是“官方版本 + 这套界面”，只有 x86-64（amd64）版。在新服务器的空目录里执行：
+镜像 `ghcr.io/qq1109563-cell/sub2api-rome` 是“官方版本 + 这套界面”，只有 x86-64（amd64）版。在新服务器的空目录里执行：
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/docker-compose.yml

@@ -49,7 +49,7 @@ jobs:
           TAG="${INPUT_TAG:-$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)}"
           [[ "$TAG" =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || { echo "::error::版本号不对: $TAG"; exit 1; }
           REV=$(git log -1 --format=%h --abbrev=8 -- one-theme/rome .github/workflows/rome-image.yml)
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}-rome"
           echo "${GH_TOKEN}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           if docker manifest inspect "$IMAGE:$TAG-$REV" >/dev/null 2>&1; then NEW=false; else NEW=true; fi
           { echo "TAG=$TAG"; echo "REV=$REV"; echo "IMAGE=$IMAGE"; } >> "$GITHUB_ENV"

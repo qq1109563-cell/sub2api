@@ -1,6 +1,9 @@
 /* one-theme「条条大路通模型」：深浅色、背景、账号头像、图表配色、充值页货币符号。沿用 ot_theme_v=5，不重置用户已选的深浅色。 */
 (function () {
   var root = document.documentElement;
+  /* 版本号由 app/stamp.py 写入 */
+  var V = "8ae54ed4a4";
+  window.__otV = V;
   try {
     if (localStorage.getItem("ot_theme_v") !== "5") {
       localStorage.removeItem("ot_variant");
@@ -77,7 +80,7 @@
   /* 整站背景。放成真的图片，玻璃组件才能折射到它 */
   function background() {
     if (!document.body) return;
-    var src = "/_theme/img/" + (root.classList.contains("dark") ? "bg_night" : "bg_sky") + ".webp", b = document.getElementById("ot-bg");
+    var src = "/_theme/img/" + (root.classList.contains("dark") ? "bg_night" : "bg_sky") + ".webp?v=" + V, b = document.getElementById("ot-bg");
     if (!b) { b = document.createElement("img"); b.id = "ot-bg"; b.alt = ""; b.setAttribute("aria-hidden", "true"); document.body.insertBefore(b, document.body.firstChild); }
     if (b.getAttribute("src") !== src) b.setAttribute("src", src);
   }
@@ -86,13 +89,19 @@
 
   /* 首页和仪表盘的新画面在 rome.js 里，用到才加载。加载失败或 3 秒没画好，就显示官方页面 */
   function path() { return location.pathname.replace(/\/$/, ""); }
+  function preload(href, as) {
+    var p = document.createElement("link"); p.rel = "preload"; p.as = as; p.href = href; head.appendChild(p);
+  }
   function rome() {
     if (rome.done || !/^(\/home|\/admin\/dashboard)?$/.test(path())) return;
     rome.done = true;
     if (path() !== "/admin/dashboard") { root.classList.add("ot-wait"); setTimeout(function () { root.classList.remove("ot-wait"); }, 3000); }
-    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/_theme/rome.css";
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/_theme/rome.css?v=" + V;
+    /* 和样式同时下载，不用一个等一个 */
+    preload("/_theme/rome.js?v=" + V, "script");
+    if (path() !== "/admin/dashboard") preload("/_theme/img/" + (matchMedia("(max-width: 799px)").matches ? "trio_m" : "trio") + ".webp?v=" + V, "image");
     /* 样式到位才执行脚本，避免没样式的画面闪一下 */
-    l.onload = function () { var s = document.createElement("script"); s.src = "/_theme/rome.js"; s.onerror = function () { root.classList.remove("ot-wait"); }; head.appendChild(s); };
+    l.onload = function () { var s = document.createElement("script"); s.src = "/_theme/rome.js?v=" + V; s.onerror = function () { root.classList.remove("ot-wait"); }; head.appendChild(s); };
     l.onerror = function () { root.classList.remove("ot-wait"); };
     head.appendChild(l);
   }

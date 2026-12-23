@@ -7,7 +7,7 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { FAMILY, families, slots, snapshot, type Range, type Snapshot } from './data'
 import './index.css'
 
-const img = (n: string) => `/_theme/img/${n}.webp`
+const V = (window as { __otV?: string }).__otV, img = (n: string) => `/_theme/img/${n}.webp${V ? `?v=${V}` : ''}`
 const zh = () => (localStorage.getItem('sub2api_locale') ?? navigator.language).startsWith('zh')
 const L = (a: string, b: string) => (zh() ? a : b)
 /** 走官方自己的链接跳转，不整页刷新 */

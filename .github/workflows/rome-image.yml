@@ -1,0 +1,127 @@
+name: Rome image
+
+# 官方新版本 + 罗马界面 → 测试 → 发布到自己的镜像库。冲突或测试失败时不发布，旧镜像不受影响。
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  push:
+    branches: [main]
+    paths: ['one-theme/rome/**', '.github/workflows/rome-image.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '官方版本号，留空为最新'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rome-image
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: Wei-Shaw/sub2api
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    if: github.repository != 'Wei-Shaw/sub2api'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      packages: write
+      issues: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+
+      - name: Resolve versions
+        id: plan
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)}"
+          [[ "$TAG" =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || { echo "::error::版本号不对: $TAG"; exit 1; }
+          REV=$(git log -1 --format=%h --abbrev=8 -- one-theme/rome .github/workflows/rome-image.yml)
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "${GH_TOKEN}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker manifest inspect "$IMAGE:$TAG-$REV" >/dev/null 2>&1; then NEW=false; else NEW=true; fi
+          { echo "TAG=$TAG"; echo "REV=$REV"; echo "IMAGE=$IMAGE"; } >> "$GITHUB_ENV"
+          echo "new=$NEW" >> "$GITHUB_OUTPUT"
+          echo "$TAG-$REV 需要打包: $NEW" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare source
+        if: steps.plan.outputs.new == 'true'
+        run: |
+          set -euo pipefail
+          S="$RUNNER_TEMP/src"
+          git clone -q --depth 1 --branch "$TAG" "https://github.com/$UPSTREAM.git" "$S"
+          COMMIT=$(git -C "$S" rev-parse --short HEAD); rm -rf "$S/.git"
+          cp -r one-theme/rome "$S/rome"
+          python3 -I one-theme/rome/docker/patch_dockerfile.py "$S/Dockerfile"
+          tar czf "$RUNNER_TEMP/source.tar.gz" -C "$RUNNER_TEMP" src
+          echo "COMMIT=$COMMIT" >> "$GITHUB_ENV"
+
+      - name: Build
+        if: steps.plan.outputs.new == 'true'
+        run: |
+          docker buildx build --load -t rome:test \
+            --build-arg VERSION="${TAG#v}" --build-arg COMMIT="$COMMIT" \
+            --build-arg GOPROXY=https://proxy.golang.org,direct --build-arg GOSUMDB=sum.golang.org \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/src"
+
+      - name: Test the documented install
+        if: steps.plan.outputs.new == 'true'
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP/run"; mkdir "$T"; cd "$T"
+          cp "$RUNNER_TEMP/src/deploy/docker-compose.yml" .
+          cp "$RUNNER_TEMP/src/deploy/.env.example" .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          printf 'services:\n  sub2api:\n    image: rome:test\n' > docker-compose.override.yml
+          docker compose up -d
+          U=http://127.0.0.1:8080
+          for _ in $(seq 60); do curl -sf "$U/health" >/dev/null && break; sleep 2; done
+          curl -sf "$U/health" >/dev/null || { docker compose ps; exit 1; }
+          curl -sf "$U/api/v1/settings/public" | grep -q '"code":0'
+          curl -sf "$U/home" | grep -q '/_theme/theme.js'
+          [ "$(curl -sf "$U/_theme/palette.css" | wc -c)" -gt 150000 ]
+          for f in theme.css theme.js rome.css rome.js img/trio.webp fonts/kuaile-sub.woff2; do
+            curl -sf "$U/_theme/$f" | cmp - "$GITHUB_WORKSPACE/one-theme/rome/theme/public/$f"
+          done
+          page() { timeout 90 google-chrome --headless=new --no-sandbox --virtual-time-budget=20000 --dump-dom "$1" 2>/dev/null > "$RUNNER_TEMP/dom.html" || true; }
+          for _ in 1 2 3; do page "$U/home"; grep -q 'id="ot-rome"' "$RUNNER_TEMP/dom.html" && break; done
+          grep -q 'id="ot-rome"' "$RUNNER_TEMP/dom.html"
+          docker compose down -v
+
+      - name: Publish source and image
+        if: steps.plan.outputs.new == 'true'
+        run: |
+          set -euo pipefail
+          R="rome-$TAG-$REV"
+          gh release view "$R" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$R" "$RUNNER_TEMP/source.tar.gz" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$TAG + Rome UI" --notes "Image: $IMAGE:$TAG-$REV. The attached archive is the exact source it was built from."
+          # latest 只跟官方最新版走，手动补打旧版本时不动它
+          TAGS="$TAG-$REV $TAG"
+          [ "$TAG" = "$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)" ] && TAGS="$TAGS latest"
+          for t in $TAGS; do docker tag rome:test "$IMAGE:$t"; docker push -q "$IMAGE:$t"; done
+
+      - name: Close old alert
+        if: success()
+        run: |
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Rome 镜像打包失败"' --json number --jq '.[].number' \
+            | xargs -r -I{} gh issue close {} --repo "$GITHUB_REPOSITORY" --comment "已恢复，最新版本 ${TAG}。"
+
+      - name: Open alert
+        if: failure()
+        run: |
+          [ -n "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'in:title "Rome 镜像打包失败"' --json number --jq '.[].number')" ] || \
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Rome 镜像打包失败：${TAG:-未知版本}" \
+              --body "没有发布新镜像，旧镜像照常可用。日志：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -26,7 +26,30 @@
 - `theme/public/refine.css`：空文件，只为兼容旧的注入配置
 - `app/`：React 19 + Tailwind CSS 4 源码
 
-## 安装
+## 用现成镜像安装（推荐）
+
+镜像 `ghcr.io/qq1109563-cell/sub2api` 是“官方版本 + 这套界面”，只有 x86-64（amd64）版。在新服务器的空目录里执行：
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/qq1109563-cell/sub2api/main/one-theme/rome/install/docker-compose.override.yml
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
+chmod 600 .env
+docker compose up -d
+```
+
+默认端口 8080。没在 `.env` 里填管理员密码的话，用 `docker compose logs sub2api` 看自动生成的。
+
+更新：先备份数据库，再执行 `docker compose pull && docker compose up -d`。要退回，把 override 里的 `latest` 改成旧版本号。
+
+用这个镜像就不要再配 nginx 主题注入，否则会加载两遍。后台只提示新版本，不显示“一键更新”，因为它会换回官方程序。
+
+### 怎么跟进官方更新
+
+`.github/workflows/rome-image.yml` 每天检查官方新版本，自动打包、测试、发布。官方改动对不上或测试没过就不发布，并开 issue 提醒。每次发布的 Release 附有对应的完整源码。
+
+## 用 nginx 给官方版套界面
 
 服务器步骤见上一级的 [README](../README.md)，把其中的 `theme/` 换成 `rome/theme/`。上传后执行一次：
 

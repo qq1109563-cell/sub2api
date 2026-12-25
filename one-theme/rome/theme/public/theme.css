@@ -3,8 +3,8 @@
    palette.css 把 sub2api 的所有颜色映射到下面的变量，这里定义变量的值和组件外形。
    :not(#ot) 只用来提高优先级，压过按需加载、带 !important 的分包样式。 */
 
-@font-face { font-family: "Outfit"; src: url("fonts/outfit-latin-wght-normal.woff2?v=8ae54ed4a4") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "ZCOOL KuaiLe Sub"; src: url("fonts/kuaile-sub.woff2?v=8ae54ed4a4") format("woff2"); font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("fonts/outfit-latin-wght-normal.woff2?v=66f6398e57") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "ZCOOL KuaiLe Sub"; src: url("fonts/kuaile-sub.woff2?v=66f6398e57") format("woff2"); font-display: swap; }
 
 /* ========== 1. 变量 ========== */
 :root {
@@ -133,7 +133,7 @@ body .grid > .card.p-4:has(> .flex > .rounded-lg:first-child > svg) :is(.text-xl
 body .grid > .card.p-4:has(> .flex > .rounded-lg:first-child > svg) :is(.text-xl, .text-2xl) > span[class*="text-purple"]:not(#ot) { color: var(--ink) !important; }
 
 /* 兑换页余额卡：糖果粉，小鲸鱼坐在右边 */
-body .card > .bg-gradient-to-br.text-center:not(#ot) { display: grid; justify-items: start; padding: 26px 28px !important; text-align: left; background: url("img/s_ds.webp?v=8ae54ed4a4") right 20px bottom -14px / auto 104% no-repeat, linear-gradient(110deg, #ff9dbd, #ffd3e0) !important; }
+body .card > .bg-gradient-to-br.text-center:not(#ot) { display: grid; justify-items: start; padding: 26px 28px !important; text-align: left; background: url("img/s_ds.webp?v=66f6398e57") right 20px bottom -14px / auto 104% no-repeat, linear-gradient(110deg, #ff9dbd, #ffd3e0) !important; }
 body .card > .bg-gradient-to-br.text-center :is(p, svg):not(#ot):not(#ot2) { color: var(--candy-ink) !important; }
 body .card > .bg-gradient-to-br.text-center > .h-16:not(#ot) { width: 40px; height: 40px; margin-bottom: 38px; border-radius: 13px; background: rgb(255 255 255 / .5) !important; }
 body .card > .bg-gradient-to-br.text-center > .h-16 svg { width: 20px; height: 20px; }
@@ -265,9 +265,9 @@ body .badge:not(#ot) { border-radius: 5px; font-weight: 500; }
 body main .space-y-4 > .table-wrapper:not(#ot), body main .space-y-6 > .table-wrapper:not(#ot) { border-radius: 26px; background: var(--panel); box-shadow: var(--card); }
 
 /* 空状态：打盹的小人代替收件箱图标 */
-body .empty-state > div:first-child:has(> .empty-state-icon):not(#ot) { width: 112px; height: 112px; margin-bottom: 14px; border-radius: 50%; background: url("img/s_clnap_h.webp?v=8ae54ed4a4") center / 104px no-repeat, radial-gradient(circle, var(--candy-soft), transparent 72%) !important; }
+body .empty-state > div:first-child:has(> .empty-state-icon):not(#ot) { width: 112px; height: 112px; margin-bottom: 14px; border-radius: 50%; background: url("img/s_clnap_h.webp?v=66f6398e57") center / 104px no-repeat, radial-gradient(circle, var(--candy-soft), transparent 72%) !important; }
 /* 一页有好几个空状态时换着来 */
-body .grid > :nth-child(even) .empty-state > div:first-child:has(> .empty-state-icon):not(#ot):not(#ot2) { background-image: url("img/s_ds_h.webp?v=8ae54ed4a4"), radial-gradient(circle, #cfe0fb, transparent 72%) !important; }
+body .grid > :nth-child(even) .empty-state > div:first-child:has(> .empty-state-icon):not(#ot):not(#ot2) { background-image: url("img/s_ds_h.webp?v=66f6398e57"), radial-gradient(circle, #cfe0fb, transparent 72%) !important; }
 body .empty-state > div:first-child > .empty-state-icon { display: none; }
 body .empty-state-title:not(#ot) { font-size: 17px; font-weight: 600; }
 /* 表格里没有数据时，图标淡一点 */
@@ -311,7 +311,7 @@ body footer:not(#ot) { border-color: transparent !important; background: var(--g
 body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br:not(#ot) { inset: 0 auto 0 0; width: 56%; background: none !important; }
 body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br::before { content: "条条大路通模型"; position: absolute; top: 13vh; left: 0; right: 0; text-align: center; font: 400 clamp(44px, 5vw, 76px) / 1.2 var(--kl); color: var(--title); -webkit-text-stroke: 7px var(--title-edge); paint-order: stroke fill; }
 html:not([lang^="zh"]) body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br::before { content: "All roads lead to models"; }
-body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br::after { content: ""; position: absolute; inset: 25vh 2% 7vh 4%; background: url("img/trio.webp?v=8ae54ed4a4") center 25% / contain no-repeat; }
+body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br::after { content: ""; position: absolute; inset: 25vh 2% 7vh 4%; background: url("img/trio.webp?v=66f6398e57") center 25% / contain no-repeat; }
 body div.min-h-screen:has(> .max-w-md) > .pointer-events-none.absolute { display: none; }
 body div.min-h-screen:has(> .max-w-md) > .max-w-md { max-width: 428px; margin-left: 54%; }
 body div.min-h-screen > .max-w-md > .mb-8.text-center { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; align-items: center; margin-bottom: 20px; padding-left: 8px; text-align: left; }
@@ -330,18 +330,18 @@ body [data-ot-who] .ot-face { position: relative; min-height: 46px; justify-cont
 body [data-ot-who] .ot-face::before { content: ""; position: absolute; left: 0; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; background: var(--ot-face) center / cover no-repeat, var(--ot-disc); }
 /* 手机卡片：勾选框和头像对齐 */
 body .space-y-3[data-ot-who] > :is(.flex.justify-end:has(> input[data-test="select-row"]), [data-field="select"]):not(#ot):not(#ot2) { top: 15px; }
-[data-ot-who="claude"] { --ot-face: url("img/s_claude_h.webp?v=8ae54ed4a4"); --ot-disc: #ffd9bd; }
-[data-ot-who="gpt"] { --ot-face: url("img/s_gpt_h.webp?v=8ae54ed4a4"); --ot-disc: #d5ebdb; }
-[data-ot-who="ds"] { --ot-face: url("img/s_ds_h.webp?v=8ae54ed4a4"); --ot-disc: #cfe0fb; }
-[data-ot-who="qwen"] { --ot-face: url("img/s_qwen_h.webp?v=8ae54ed4a4"); --ot-disc: #dfdaf9; }
-[data-ot-who="kimi"] { --ot-face: url("img/s_kimi_h.webp?v=8ae54ed4a4"); --ot-disc: #dfe2f3; }
-[data-ot-who="minimax"] { --ot-face: url("img/s_minimax_h.webp?v=8ae54ed4a4"); --ot-disc: #ffdcd8; }
-[data-ot-who="gemini"] { --ot-face: url("img/s_gemini_h.webp?v=8ae54ed4a4"); --ot-disc: #eadcf8; }
-[data-ot-who="grok"] { --ot-face: url("img/s_grok_h.webp?v=8ae54ed4a4"); --ot-disc: #f6e3b8; }
-[data-ot-who="glm"] { --ot-face: url("img/s_glm_h.webp?v=8ae54ed4a4"); --ot-disc: #e3e0dc; }
-[data-ot-who="doubao"] { --ot-face: url("img/s_doubao_h.webp?v=8ae54ed4a4"); --ot-disc: #d9eaf8; }
-[data-ot-who="claude"][data-ot-mood="nap"] { --ot-face: url("img/s_clnap_h.webp?v=8ae54ed4a4"); }
-[data-ot-who="ds"][data-ot-mood="down"] { --ot-face: url("img/s_dsdown_h.webp?v=8ae54ed4a4"); }
+[data-ot-who="claude"] { --ot-face: url("img/s_claude_h.webp?v=66f6398e57"); --ot-disc: #ffd9bd; }
+[data-ot-who="gpt"] { --ot-face: url("img/s_gpt_h.webp?v=66f6398e57"); --ot-disc: #d5ebdb; }
+[data-ot-who="ds"] { --ot-face: url("img/s_ds_h.webp?v=66f6398e57"); --ot-disc: #cfe0fb; }
+[data-ot-who="qwen"] { --ot-face: url("img/s_qwen_h.webp?v=66f6398e57"); --ot-disc: #dfdaf9; }
+[data-ot-who="kimi"] { --ot-face: url("img/s_kimi_h.webp?v=66f6398e57"); --ot-disc: #dfe2f3; }
+[data-ot-who="minimax"] { --ot-face: url("img/s_minimax_h.webp?v=66f6398e57"); --ot-disc: #ffdcd8; }
+[data-ot-who="gemini"] { --ot-face: url("img/s_gemini_h.webp?v=66f6398e57"); --ot-disc: #eadcf8; }
+[data-ot-who="grok"] { --ot-face: url("img/s_grok_h.webp?v=66f6398e57"); --ot-disc: #f6e3b8; }
+[data-ot-who="glm"] { --ot-face: url("img/s_glm_h.webp?v=66f6398e57"); --ot-disc: #e3e0dc; }
+[data-ot-who="doubao"] { --ot-face: url("img/s_doubao_h.webp?v=66f6398e57"); --ot-disc: #d9eaf8; }
+[data-ot-who="claude"][data-ot-mood="nap"] { --ot-face: url("img/s_clnap_h.webp?v=66f6398e57"); }
+[data-ot-who="ds"][data-ot-mood="down"] { --ot-face: url("img/s_dsdown_h.webp?v=66f6398e57"); }
 [data-ot-mood="nap"] { --ot-disc: #ffdf9e; }
 [data-ot-mood="down"] { --ot-disc: #f3b3b9; }
 
@@ -385,7 +385,7 @@ body .mobile-mode .table-scroll-container:not(:has(.table-wrapper)):not(#ot):not
   body div.min-h-screen:has(> .max-w-md) { align-items: flex-start !important; padding: min(82vw, 480px) 16px 36px !important; }
   body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br:not(#ot) { inset: 0 0 auto; width: auto; height: min(82vw, 480px); }
   body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br::before { top: 22px; font-size: min(11.6vw, 64px); }
-  body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br::after { inset: 21% 3% 3%; background-image: url("img/trio_m.webp?v=8ae54ed4a4"); }
+  body div.min-h-screen:has(> .max-w-md) > .absolute.inset-0.bg-gradient-to-br::after { inset: 21% 3% 3%; background-image: url("img/trio_m.webp?v=66f6398e57"); }
   body div.min-h-screen:has(> .max-w-md) > .max-w-md { margin: 0 auto; }
   body div.min-h-screen > .max-w-md > .mb-8.text-center { display: none; }
   body div.min-h-screen > .max-w-md > .card-glass:not(#ot) { padding: 24px 20px !important; }

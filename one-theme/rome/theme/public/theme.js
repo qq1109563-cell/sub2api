@@ -2,9 +2,16 @@
 (function () {
   var root = document.documentElement;
   /* 版本号由 app/stamp.py 写入 */
-  var V = "8ae54ed4a4";
+  var V = "66f6398e57";
   window.__otV = V;
+  function currencySymbol(value) {
+    var symbols = { USD: "$", CNY: "¥", EUR: "€", GBP: "£", KRW: "₩", INR: "₹", RUB: "₽", VND: "₫", TRY: "₺", UAH: "₴", ILS: "₪" };
+    var raw = String(value || "").trim(), code = raw.toUpperCase();
+    return symbols[code] || (Object.values(symbols).includes(raw) ? raw : null);
+  }
   try {
+    var configuredCurrency = root.getAttribute("data-ot-currency") || localStorage.getItem("ot_currency");
+    if (configuredCurrency) window.__otCurrency = currencySymbol(configuredCurrency);
     if (localStorage.getItem("ot_theme_v") !== "5") {
       localStorage.removeItem("ot_variant");
       localStorage.removeItem("ot_pal");
@@ -130,19 +137,29 @@
   function tick() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(function () { queued = false; try { rome(); faces(); } catch (e) {} });
+    requestAnimationFrame(function () { queued = false; try { rome(); faces(); fixAmountPrefix(); } catch (e) {} });
   }
   try { rome(); } catch (e) {}
-  new MutationObserver(tick).observe(root, { childList: true, subtree: true, characterData: true });
+  // nginx 在 head 中加载此脚本，此时 #app 可能还没有解析出来。
+  var appRoot;
+  function observeApp() {
+    appRoot = document.getElementById("app") || document.body;
+    new MutationObserver(tick).observe(appRoot, { childList: true, subtree: true, characterData: true });
+    tick();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", observeApp, { once: true });
+  else observeApp();
 
-  /* 充值页：自定义金额前缀 $ → ¥（站点按人民币收款，1 元 = 1 余额） */
+  /* 充值页：金额前缀跟随主题配置，默认保留官方美元符号。 */
   function fixAmountPrefix() {
-    if (location.pathname.indexOf("/purchase") !== 0) return;
-    var inputs = document.querySelectorAll('input[inputmode="decimal"]');
+    var symbol = window.__otCurrency;
+    if (!symbol || path() !== "/purchase") return;
+    var inputs = appRoot.querySelectorAll('input.input[inputmode="decimal"]');
     for (var i = 0; i < inputs.length; i++) {
       var prev = inputs[i].previousElementSibling;
-      if (prev && prev.tagName === "SPAN" && prev.textContent.trim() === "$") prev.textContent = "¥";
+      if (!prev || prev.tagName !== "SPAN") continue;
+      var current = prev.textContent.trim();
+      if (current !== symbol && currencySymbol(current) === current) prev.textContent = symbol;
     }
   }
-  new MutationObserver(fixAmountPrefix).observe(root, { childList: true, subtree: true });
 })();

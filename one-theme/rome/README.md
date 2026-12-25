@@ -14,6 +14,7 @@
 - **对不上就退回官方页面。** sub2api 升级后如果接口或页面结构变了，新画面会自动撤掉。
 - 支持深色模式、手机、中英文和“减少动态效果”。
 - 账号列表按平台显示头像，限流的在睡觉，出错的饿趴了。只加头像，不碰任何开关。
+- 金额默认显示美元。部署时可给 `html` 加 `data-ot-currency="CNY"`，或在浏览器控制台设置 `localStorage.ot_currency = "CNY"`，支持常用货币代码和符号。
 
 在 sub2api 0.2.32 上使用。Chromium 和 WebKit 内核测过，Firefox 没测。
 
@@ -82,7 +83,7 @@ one-theme refresh --force
 
 上传前先备份 `/opt/one-theme`，回退就是把备份拷回去。
 
-`theme.js` 里有一条只适合人民币收款站点的处理：充值页金额前缀 `$` 改成 `¥`。不需要就删掉 `fixAmountPrefix`。
+充值页金额前缀默认保留官方显示。需要指定货币时，给 `html` 设置 `data-ot-currency`，或设置 `localStorage.ot_currency`。主题脚本只调整显示符号，不转换金额数值。
 
 ## 改界面
 
@@ -90,7 +91,10 @@ one-theme refresh --force
 cd app
 npm install
 npm run build   # 输出到 ../theme/public/rome.js 和 rome.css
+python stamp.py
 ```
+
+使用 Node.js 22.14 或更新版本运行 `node --experimental-strip-types --test test/*.test.*`。充值页测试需要 Playwright 和 Chromium，可按上级目录的升级检查清单设置 `PLAYWRIGHT_CORE` 指向已安装的 playwright-core。
 
 ## 来源和许可
 

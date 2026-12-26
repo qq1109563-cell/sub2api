@@ -1,9 +1,14 @@
 // 数据层：只读 sub2api 自己的接口，用的是当前登录者自己的令牌
 export type Trend = { date: string; requests: number; total_tokens: number; cost: number; actual_cost: number }
 export type Model = { model: string; requests: number; total_tokens: number; cost: number; actual_cost: number }
-export type Stats = { today_actual_cost: number; today_cost: number; today_requests: number; today_tokens: number; average_duration_ms: number; error_accounts: number; ratelimit_accounts: number }
+export type Stats = {
+  today_actual_cost: number; today_cost: number; today_requests: number; today_tokens: number
+  average_duration_ms: number; error_accounts: number; ratelimit_accounts: number
+  total_accounts?: number; normal_accounts?: number; overload_accounts?: number
+  rpm?: number; tpm?: number; stats_stale?: boolean; stats_updated_at?: string
+}
 export type Range = 'd' | 'w' | 'm'
-export type Snapshot = { stats?: Stats; trend: Trend[]; models: Model[] }
+export type Snapshot = { stats: Stats; trend: Trend[]; models: Model[]; updated: Date; day: string }
 
 const DAYS: Record<Range, number> = { d: 1, w: 7, m: 30 }
 const p2 = (n: number) => String(n).padStart(2, '0')
@@ -13,8 +18,20 @@ const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n
 async function get(url: string) {
   const token = localStorage.getItem('auth_token')
   if (!token) throw new Error('not signed in')
-  return fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+  return fetch(url, { signal: AbortSignal.timeout(12_000), headers: { Authorization: `Bearer ${token}` } })
 }
+export async function previousCost(day: string): Promise<number | null> {
+  const previous = new Date(day + 'T12:00:00')
+  previous.setDate(previous.getDate() - 1)
+  const date = ymd(previous)
+  const q = new URLSearchParams({ start_date: date, end_date: date, granularity: 'day', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })
+  const response = await get(`/api/v1/admin/dashboard/trend?${q}`)
+  const body = response.ok ? await response.json() : null
+  const rows: Trend[] = body?.data?.trend
+  if (body?.code !== 0 || !Array.isArray(rows) || !rows.length || !rows.every(t => t?.date?.startsWith(date) && Number.isFinite(t.actual_cost))) return null
+  return rows.reduce((sum, t) => sum + t.actual_cost, 0)
+}
+
 export async function snapshot(r: Range): Promise<Snapshot> {
   const q = new URLSearchParams({
     start_date: ymd(daysAgo(DAYS[r] - 1)), end_date: ymd(new Date()), granularity: r === 'd' ? 'hour' : 'day',
@@ -33,7 +50,9 @@ export async function snapshot(r: Range): Promise<Snapshot> {
   const trend = d.trend ?? [], models = d.models ?? []
   if (!Array.isArray(trend) || !Array.isArray(models)) throw new Error('snapshot shape changed')
   if ([...trend, ...models].some((x) => !Number.isFinite(x?.actual_cost) || !Number.isFinite(x?.total_tokens))) throw new Error('snapshot rows changed')
-  return { stats: s, trend, models }
+  if (trend.some(t => typeof t.date !== 'string' || !Number.isFinite(t.cost) || !Number.isFinite(t.requests))) throw new Error('snapshot trend changed')
+  const stamp = [s.stats_updated_at, d.generated_at].find(x => typeof x === 'string' && Date.parse(x) > 0)
+  return { stats: s, trend, models, updated: stamp ? new Date(stamp) : new Date(), day: q.get('end_date')! }
 }
 /** 补齐没有请求的时段，让每根柱子对应固定的时间 */
 export function slots(r: Range, trend: Trend[]) {

@@ -1,0 +1,6 @@
+rome/**/*.css text eol=lf
+rome/**/*.svg text eol=lf
+rome/**/*.json text eol=lf
+rome/**/*.py text eol=lf
+scripts/one-theme-rome.py text eol=lf
+systemd/one-theme-rome.* text eol=lf

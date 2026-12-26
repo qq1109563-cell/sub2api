@@ -1,0 +1,24 @@
+[Unit]
+Description=Verify and update Rome theme assets from the owner's Sub2API main branch
+Wants=network-online.target
+After=network-online.target nginx.service one-theme-refresh.service sub2api-update.service
+ConditionPathExists=/etc/default/one-theme-rome
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/default/one-theme-rome
+ExecStart=/usr/bin/python3 -I /usr/local/sbin/one-theme-rome.py --site ${ONE_THEME_SITE}
+TimeoutStartSec=5min
+UMask=0022
+Nice=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/one-theme
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=

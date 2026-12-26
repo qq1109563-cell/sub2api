@@ -13,8 +13,10 @@
 - **数据是真的。** 仪表盘上半部分读 sub2api 自己的接口，用的是当前登录者自己的令牌，不往别处发数据。原来的统计卡、筛选、图表都保留在下面。
 - **对不上就退回官方页面。** sub2api 升级后如果接口或页面结构变了，新画面会自动撤掉。
 - 支持深色模式、手机、中英文和“减少动态效果”。
-- 账号列表按平台显示头像，限流的在睡觉，出错的饿趴了。只加头像，不碰任何开关。
-- 金额默认显示美元。部署时可给 `html` 加 `data-ot-currency="CNY"`，或在浏览器控制台设置 `localStorage.ot_currency = "CNY"`，支持常用货币代码和符号。
+- 手机首页角色可横向滑动。首页与仪表盘可暂停角色动画，系统已开启减少动态效果时自动停用。
+- 仪表盘按实际美元花费汇总，用今天截至当前的消费与昨日全天对比。RPM 和 TPM 是近 5 分钟均值。异常和限流可进入对应筛选，官方账号页读取筛选后还原浏览器原偏好。
+- 账号列表按平台与状态显示头像。容量中有正在处理的请求时显示工作标记，限流和异常沿用官方倒计时与错误详情。紧凑模式保存在当前浏览器。
+- 充值金额前缀跟随支付确认按钮。余额、赠送与到账使用 USD，金额和优惠沿用官方报价。
 
 在 sub2api 0.2.32 上使用。Chromium 和 WebKit 内核测过，Firefox 没测。
 
@@ -83,7 +85,27 @@ one-theme refresh --force
 
 上传前先备份 `/opt/one-theme`，回退就是把备份拷回去。
 
-充值页金额前缀默认保留官方显示。需要指定货币时，给 `html` 设置 `data-ot-currency`，或设置 `localStorage.ot_currency`。主题脚本只调整显示符号，不转换金额数值。
+旧版充值页面没有支付方式选择器时，可给 `html` 设置 `data-ot-currency`，或设置 `localStorage.ot_currency` 作为金额符号的后备配置。主题不换算金额。
+
+### nginx 主题自动更新（可选）
+
+适用于使用本目录静态文件、独立调色板和本机 HTTPS 的 Linux 服务器。先确认信任 `qq1109563-cell/sub2api` 的 `main` 分支，分支上的浏览器脚本会在本站运行。只有发布者手动安装或更换更新器和 systemd 单元。服务从 GitHub 获取最新提交号，按完整提交号获取清单和有变化的资源。清单和资源在同一仓库，校验可以发现文件损坏或版本混用，无法防御仓库本身被篡改。
+
+在仓库根目录执行以下命令，把域名换成本站实际域名。首次安装前保留原有 `/opt/one-theme/public` 的备份。
+
+```bash
+install -m 0644 one-theme/scripts/one-theme-rome.py /usr/local/sbin/
+install -m 0644 one-theme/systemd/one-theme-rome.{service,timer} /etc/systemd/system/
+printf 'ONE_THEME_SITE=%s\n' theme.example.com > /etc/default/one-theme-rome
+systemctl daemon-reload
+python3 -I /usr/local/sbin/one-theme-rome.py --site theme.example.com --check
+systemctl start one-theme-rome.service && systemctl enable --now one-theme-rome.timer
+journalctl -u one-theme-rome.service -n 20 --no-pager
+```
+
+每 15 分钟左右检查一次。注入关闭时跳过。有变化时按 `theme/manifest.json` 核验 SHA-256、资源版本和 CSS 引用，保留服务器调色板和清单外的文件，再用 Linux 的 `renameat2` 一次交换目录。检查本机 HTTPS 的首页注入和关键资源哈希，失败时立即换回。进程在切换时被中断，下次启动会先恢复。默认保留最近五个备份，路径见服务日志中的 `Backup`。
+
+手动回退时先用 `systemctl disable --now one-theme-rome.timer` 暂停更新，确认本次服务已结束。核对日志中要恢复的 `/opt/one-theme/.rome-updates/backup-*`，保留当前目录副本后恢复该备份，执行 `one-theme refresh --force` 再检查站点。主分支修复前保持暂停。后端镜像及调色板定时器独立运行。
 
 ## 改界面
 
@@ -93,6 +115,8 @@ npm install
 npm run build   # 输出到 ../theme/public/rome.js 和 rome.css
 python stamp.py
 ```
+
+发布时一起提交源码、编译产物和 `theme/manifest.json`。用 `python -B test/test_update.py` 做离线更新测试，Linux 会实际验证目录交换。
 
 使用 Node.js 22.14 或更新版本运行 `node --experimental-strip-types --test test/*.test.*`。充值页测试需要 Playwright 和 Chromium，可按上级目录的升级检查清单设置 `PLAYWRIGHT_CORE` 指向已安装的 playwright-core。
 

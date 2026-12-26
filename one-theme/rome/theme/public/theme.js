@@ -2,7 +2,7 @@
 (function () {
   var root = document.documentElement;
   /* 版本号由 app/stamp.py 写入 */
-  var V = "66f6398e57";
+  var V = "45238a398e";
   window.__otV = V;
   function currencySymbol(value) {
     var symbols = { USD: "$", CNY: "¥", EUR: "€", GBP: "£", KRW: "₩", INR: "₹", RUB: "₽", VND: "₫", TRY: "₺", UAH: "₴", ILS: "₪" };
@@ -10,6 +10,7 @@
     return symbols[code] || (Object.values(symbols).includes(raw) ? raw : null);
   }
   try {
+    root.classList.toggle('ot-still', localStorage.getItem('ot_motion') === 'off');
     var configuredCurrency = root.getAttribute("data-ot-currency") || localStorage.getItem("ot_currency");
     if (configuredCurrency) window.__otCurrency = currencySymbol(configuredCurrency);
     if (localStorage.getItem("ot_theme_v") !== "5") {
@@ -106,7 +107,7 @@
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/_theme/rome.css?v=" + V;
     /* 和样式同时下载，不用一个等一个 */
     preload("/_theme/rome.js?v=" + V, "script");
-    if (path() !== "/admin/dashboard") preload("/_theme/img/" + (matchMedia("(max-width: 799px)").matches ? "trio_m" : "trio") + ".webp?v=" + V, "image");
+    if (path() !== "/admin/dashboard") preload("/_theme/img/" + (matchMedia("(max-width: 767px)").matches ? "trio_m" : "trio") + ".webp?v=" + V, "image");
     /* 样式到位才执行脚本，避免没样式的画面闪一下 */
     l.onload = function () { var s = document.createElement("script"); s.src = "/_theme/rome.js?v=" + V; s.onerror = function () { root.classList.remove("ot-wait"); }; head.appendChild(s); };
     l.onerror = function () { root.classList.remove("ot-wait"); };
@@ -116,9 +117,93 @@
   /* 账号列表：按平台和状态标出头像。只加标记，不碰任何按钮和开关 */
   var WHO = [["claude", /anthropic|claude/i], ["gpt", /openai|chatgpt|codex/i], ["ds", /deepseek/i], ["qwen", /qwen|千问|dashscope/i], ["kimi", /kimi|moonshot/i], ["minimax", /minimax/i], ["gemini", /gemini|antigravity/i], ["grok", /grok|xai/i], ["glm", /zhipu|智谱|glm|z\.ai/i], ["doubao", /doubao|豆包|volc/i]];
   function set(el, k, v) { if (v ? el.getAttribute(k) !== v : el.hasAttribute(k)) v ? el.setAttribute(k, v) : el.removeAttribute(k); }
+  function label(zh, en) {
+    var locale = navigator.language;
+    try { locale = localStorage.getItem('sub2api_locale') || locale; } catch (e) {}
+    return locale.indexOf('zh') === 0 ? zh : en;
+  }
+  var filterKey = 'account-filter-values', linkKey = 'ot_account_link';
+  function restoreFilter() {
+    try {
+      var link = JSON.parse(sessionStorage.getItem(linkKey));
+      if (!link) return;
+      if (localStorage.getItem(filterKey) === link.value) {
+        if (link.prior === null) localStorage.removeItem(filterKey);
+        else localStorage.setItem(filterKey, link.prior);
+      }
+      sessionStorage.removeItem(linkKey);
+    } catch (e) {}
+  }
+  function watchLink() {
+    try {
+      if (sessionStorage.getItem(linkKey)) setTimeout(restoreFilter, 15000);
+    } catch (e) {}
+  }
+  window.addEventListener('ot-accounts', watchLink);
+  watchLink();
+  var compact = false;
+  try { compact = localStorage.getItem('ot_compact') === '1'; } catch (e) {}
+  function accountTools() {
+    var tools = appRoot.querySelector('.table-page-layout .layout-section-fixed .flex-wrap-reverse > .flex.flex-wrap');
+    if (!tools) return;
+    restoreFilter();
+    var layout = tools.closest('.table-page-layout');
+    var toggle = tools.querySelector('.ot-density');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.className = 'btn btn-secondary ot-density';
+      toggle.type = 'button';
+      toggle.addEventListener('click', function () {
+        compact = !compact;
+        try { localStorage.setItem('ot_compact', compact ? '1' : '0'); } catch (e) {}
+        accountTools();
+      });
+      tools.insertBefore(toggle, tools.firstChild);
+    }
+    var text = label('紧凑模式', 'Compact');
+    if (toggle.textContent !== text) toggle.textContent = text;
+    set(toggle, 'aria-pressed', String(compact));
+    layout.classList.toggle('ot-compact', compact);
+  }
+
+  // Use the official tooltip and message for both pointer and keyboard users.
+  function accessibleError(group) {
+    if (!group || group.hasAttribute('data-ot-reason')) return;
+    group.dataset.otReason = '';
+    group.tabIndex = 0;
+    group.setAttribute('role', 'button');
+    group.setAttribute('aria-label', label('查看异常原因', 'Show error details'));
+    group.setAttribute('aria-expanded', 'false');
+    function expand(on) { group.setAttribute('aria-expanded', String(on)); }
+    group.addEventListener('click', function (event) {
+      event.stopPropagation();
+      group.focus({ preventScroll: true });
+      expand(group.getAttribute('aria-expanded') !== 'true');
+    });
+    group.addEventListener('blur', function () { expand(false); });
+    group.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') expand(false);
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); group.click(); }
+    });
+  }
+  function mood(row, cards) {
+    var status = cards ? row.querySelector('[data-field="status"]') : row;
+    if (!status) return '';
+    var flag = status.querySelector('.flex.items-center.gap-2 > .badge.text-xs, .flex.items-center.gap-2 > .flex.flex-col.items-center > .badge.text-xs');
+    if (!flag) return '';
+    if (flag.classList.contains('badge-danger')) {
+      accessibleError(status.querySelector('[class~="group/error"]'));
+      return 'down';
+    }
+    if (flag.classList.contains('badge-warning') && flag.tagName === 'SPAN' && flag.nextElementSibling) return 'nap';
+    if (!flag.classList.contains('badge-success')) return '';
+    var count = row.querySelector('.flex.flex-col[class~="gap-0.5"] > span.inline-flex:first-child > span.font-mono');
+    return count && Number(count.textContent) > 0 ? 'busy' : 'ready';
+  }
   function faces() {
     if (path() !== "/admin/accounts") return;
-    var rows = document.querySelectorAll("tr[data-row-id], .space-y-3:has(> [data-field='name'])");
+    accountTools();
+    var rows = appRoot.querySelectorAll("tr[data-row-id], .space-y-3:has(> [data-field='name'])");
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i], cards = row.tagName !== "TR", cells = cards ? row.querySelectorAll(":scope > [data-field]") : row.cells, name = null, who = "", k, c;
       for (c = 0; c < cells.length && !name; c++) if (cards ? cells[c].dataset.field === "name" : !cells[c].querySelector("input[type=checkbox]")) name = cells[c];
@@ -130,7 +215,7 @@
       var face = name.querySelector(".flex.flex-col");
       if (face && who) { if (!face.classList.contains("ot-face")) face.classList.add("ot-face"); }
       set(row, "data-ot-who", face && who);
-      set(row, "data-ot-mood", row.querySelector(".badge-danger") ? "down" : row.querySelector(".badge-warning") ? "nap" : "");
+      set(row, 'data-ot-mood', mood(row, cards));
     }
   }
   var queued = false;
@@ -150,16 +235,60 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", observeApp, { once: true });
   else observeApp();
 
-  /* 充值页：金额前缀跟随主题配置，默认保留官方美元符号。 */
+  function markUSD(el) {
+    if (!el || /\bUSD\b/i.test(el.textContent)) return;
+    var unit = document.createElement('small');
+    unit.className = 'ot-usd';
+    unit.textContent = ' USD';
+    el.appendChild(unit);
+  }
+  function wallet(el) {
+    if (!el) return;
+    var zero = /[$:：]\s*(?:0(?:[.,]0+)?|-\d+(?:[.,]\d+)?)(?:\s*USD)?\s*$/.test(el.textContent);
+    var icon = el.querySelector('.ot-empty-wallet');
+    if (!zero && icon) icon.remove();
+    if (zero && !icon) {
+      icon = document.createElement('span');
+      icon.className = 'ot-empty-wallet';
+      icon.setAttribute('role', 'img');
+      icon.title = label('余额不足', 'Balance depleted');
+      icon.setAttribute('aria-label', icon.title);
+      el.appendChild(icon);
+    }
+  }
+  // Use the payment button's currency. Never calculate a rate, discount or fee here.
   function fixAmountPrefix() {
-    var symbol = window.__otCurrency;
-    if (!symbol || path() !== "/purchase") return;
-    var inputs = appRoot.querySelectorAll('input.input[inputmode="decimal"]');
+    wallet(appRoot.querySelector('header.glass .group.relative.bg-primary-50 > span.text-primary-700'));
+    if (path() !== '/purchase') return;
+    var method = appRoot.querySelector('[data-testid="payment-method-grid"]');
+    var form = method && method.closest('.card')?.parentElement;
+    var confirm = form && form.querySelector(':scope > button.btn.w-full');
+    var match = confirm && confirm.textContent.match(/((?:[A-Z]{1,3})?\p{Sc}|[A-Z]{3}|RM)\s*[\d.,\s]+$|[\d.,]\s*((?:[A-Z]{1,3})?\p{Sc}|[A-Z]{3}|RM)\s*$/u);
+    var symbol = match ? match[1] || match[2] : !method && window.__otCurrency;
+    if (form) {
+      var quick = form.querySelector('button[data-testid^="quick-amount-"]');
+      var heading = quick && quick.closest('.card')?.querySelector('label');
+      if (heading && symbol) {
+        var hint = heading.querySelector('.ot-unit');
+        if (!hint) { hint = document.createElement('small'); hint.className = 'ot-unit'; heading.appendChild(hint); }
+        var text = label('支付 ', 'Pay ') + symbol + label(' · 到账 USD', ' · Credit USD');
+        if (hint.textContent !== text) hint.textContent = text;
+      }
+      var balance = form.querySelector('.card.p-5 > p.text-green-600');
+      markUSD(balance);
+      wallet(balance);
+      form.querySelectorAll('[data-testid="recharge-bonus-row"] > span:first-child, [data-testid="recharge-credited-row"] > span:first-child').forEach(markUSD);
+    }
+    if (!symbol) return;
+    var inputs = (form || appRoot).querySelectorAll('input.input[inputmode="decimal"]');
     for (var i = 0; i < inputs.length; i++) {
       var prev = inputs[i].previousElementSibling;
-      if (!prev || prev.tagName !== "SPAN") continue;
+      if (!prev || prev.tagName !== 'SPAN') continue;
       var current = prev.textContent.trim();
-      if (current !== symbol && currencySymbol(current) === current) prev.textContent = symbol;
+      if (current === symbol || (currencySymbol(current) !== current && prev.dataset.otPrefix !== current)) continue;
+      set(prev, 'data-ot-prefix', symbol);
+      set(inputs[i], 'data-ot-wide-unit', symbol.length > 1 ? 'true' : '');
+      prev.textContent = symbol;
     }
   }
 })();

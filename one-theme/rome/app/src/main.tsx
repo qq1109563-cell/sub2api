@@ -4,8 +4,8 @@ import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassCounter } from '@/components/liquid-glass/glass-counter'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
-import { FAMILY, families, slots, snapshot, type Range, type Snapshot } from './data'
-import { formatMoney, getConfiguredCurrencySymbol } from './currency'
+import { FAMILY, families, slots, snapshot, previousCost, type Range, type Snapshot } from './data'
+import { formatMoney } from './currency'
 import './index.css'
 
 const V = (window as { __otV?: string }).__otV, img = (n: string) => `/_theme/img/${n}.webp${V ? `?v=${V}` : ''}`
@@ -13,7 +13,16 @@ const zh = () => (localStorage.getItem('sub2api_locale') ?? navigator.language).
 const L = (a: string, b: string) => (zh() ? a : b)
 /** 走官方自己的链接跳转，不整页刷新 */
 const go = (href: string) => { const a = document.querySelector<HTMLAnchorElement>(`a[href="${href}"]`); if (a) a.click(); else location.href = href }
-const useMob = (q = '(max-width: 799px)') => { const [m, s] = useState(matchMedia(q).matches); useEffect(() => { const l = matchMedia(q), f = () => s(l.matches); l.addEventListener('change', f); return () => l.removeEventListener('change', f) }, []); return m }
+function useMob(q = '(max-width: 799px)') {
+  const [matches, setMatches] = useState(() => matchMedia(q).matches)
+  useEffect(() => {
+    const media = matchMedia(q), sync = () => setMatches(media.matches)
+    media.addEventListener('change', sync)
+    sync()
+    return () => media.removeEventListener('change', sync)
+  }, [q])
+  return matches
+}
 const Candy = ({ children, size = 'md', onClick }: { children: ReactNode; size?: 'md' | 'lg' | 'xl'; onClick: () => void }) => <GlassButton size={size} material="tinted" className="bg-candy text-on" onClick={onClick}>{children}</GlassButton>
 const PLUM = { dark: { tintColor: '#281b32', tint: 0.8, borderAlpha: 0.14 } }
 const Card = ({ children, className = '' }: { children: ReactNode; className?: string }) => <GlassCard tint={0.74} blur={5} optics={PLUM} className={`rounded-[28px] text-ink! ${className}`}>{children}</GlassCard>
@@ -22,21 +31,45 @@ const CREW = FAMILY.slice(3)
 const EN: Record<string, string> = { 千问: 'Qwen', 智谱: 'GLM', 豆包: 'Doubao', other: 'Other' }
 const nm = (n: string) => (n === 'other' ? L('其他', 'Other') : L(n, EN[n] ?? n))
 
+function useStill() {
+  const reduced = useMob('(prefers-reduced-motion: reduce)')
+  const [paused, setPaused] = useState(document.documentElement.classList.contains('ot-still'))
+  const toggle = () => {
+    document.documentElement.classList.toggle('ot-still', !paused)
+    try { localStorage.setItem('ot_motion', paused ? 'on' : 'off') } catch { /* Session only */ }
+    setPaused(!paused)
+  }
+  const button = !reduced && <button type="button" className="motion" onClick={toggle} aria-pressed={paused}>
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden><path d={paused ? 'M4 2 14 8 4 14Z' : 'M3 2h3v12H3zM10 2h3v12h-3z'} /></svg>
+    {paused ? L('开启动画', 'Play motion') : L('暂停动画', 'Pause motion')}
+  </button>
+  return { still: reduced || paused, button }
+}
+
 function Home() {
-  const m = useMob(), mid = useMob('(max-width: 1023px)'), start = () => { const a = document.querySelector<HTMLAnchorElement>('header a[href="/login"], header a[href$="dashboard"]'); if (a) a.click(); else location.href = '/login' }
-  const row = (k: number) => <div key={k} aria-hidden={k > 0} className={m ? 'flex shrink-0 gap-1 pr-1' : 'flex w-full justify-between'}>{CREW.map(([id, n], i) => <figure key={id} className="text-center"><img src={img(`s_${id}`)} alt="" className="bob mx-auto h-[128px] w-auto max-w-none md:h-[21vh] md:max-h-[214px]" style={{ animationDelay: `${-i * .55}s` }} /><figcaption className="mt-1 text-[14px] font-semibold md:text-[15px]">{nm(n)}</figcaption></figure>)}</div>
-  return <section className="relative h-[calc(100svh-68px)] min-h-[700px] w-full overflow-hidden">
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">{Array.from({ length: m ? 6 : 12 }, (_, i) => <i key={i} className="petal" style={{ left: `${(i * 37 + 12) % 104}%`, '--t': `${15 + (i * 5) % 9}s`, '--d': `${-i * 3.1}s` } as CSSProperties} />)}</div>
-    <img src={img(m ? 'trio_m' : 'trio')} alt={L('Claude、GPT、DeepSeek 坐在马车上', 'Claude, GPT and DeepSeek on a chariot')} className="absolute h-auto w-auto max-w-none" style={m ? { height: 'min(216px, 54vw)', right: 4, bottom: 178 } : mid ? { height: '44vw', right: 24, top: 330 } : { height: 'min(53vh, (100vw - 480px) * .56)', right: 64, top: '4vh' }} />
-    {m ? <div className="absolute inset-x-0 bottom-2 overflow-hidden pt-3"><div className="march flex w-max">{row(0)}{row(1)}</div></div> : <div className="absolute inset-x-14 bottom-3">{row(0)}</div>}
-    <div className="relative z-2 px-5 pt-1 md:px-14 md:pt-3"><h1 className={`title leading-[1.1] ${zh() ? 'text-[66px] md:text-[88px]' : 'text-[46px] md:text-[72px]'}`}>{L('条条大路', 'All roads lead')}<br />{L('通模型', 'to models')}</h1>
-      <p className="mt-2 text-[16px] leading-relaxed font-medium md:mt-3 md:text-[19px]">{L('GPT、Claude、DeepSeek 带队，', 'Led by GPT, Claude and DeepSeek.')}<br />{L('主流模型，一个接口就能用。', 'One API for the models you use.')}</p>
-      <div className="mt-3.5 md:mt-5"><Candy size={m ? 'lg' : 'xl'} onClick={start}>{L('出发去罗马', 'Set off for Rome')}</Candy></div></div>
+  const m = useMob('(max-width: 767px)'), { still, button } = useStill()
+  const start = () => {
+    const a = document.querySelector<HTMLAnchorElement>('header a[href="/login"], header a[href$="dashboard"]')
+    if (a) a.click(); else location.href = '/login'
+  }
+  return <section className="journey">
+    {!still && <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">{Array.from({ length: m ? 6 : 12 }, (_, i) => <i key={i} className="petal" style={{ left: ((i * 37 + 12) % 104) + '%', '--t': (15 + i * 5 % 9) + 's', '--d': -i * 3.1 + 's' } as CSSProperties} />)}</div>}
+    <div className="hero">
+      <div className="intro">
+        <h1 className={zh() ? 'title' : 'title english'}>{L('条条大路', 'All roads lead')}<br />{L('通模型', 'to models')}</h1>
+        <p>{L('GPT、Claude、DeepSeek 带队，', 'Led by GPT, Claude and DeepSeek.')}<br />{L('主流模型，一个接口就能用。', 'One API for the models you use.')}</p>
+        <div className="flex flex-wrap items-center gap-3"><Candy size={m ? 'lg' : 'xl'} onClick={start}>{L('出发去罗马', 'Set off for Rome')}</Candy>{button}</div>
+      </div>
+      <img src={img(m ? 'trio_m' : 'trio')} alt={L('Claude、GPT、DeepSeek 坐在马车上', 'Claude, GPT and DeepSeek on a chariot')} className="chariot" />
+    </div>
+    <div className="parade" role="region" aria-label={L('更多模型，左右滑动查看', 'More models, scroll horizontally')} tabIndex={m ? 0 : undefined}>
+      {CREW.map(([id, n], i) => <figure key={id}><img src={img('s_' + id)} alt="" className="bob" style={{ animationDelay: -i * .55 + 's' }} /><figcaption>{nm(n)}</figcaption></figure>)}
+    </div>
   </section>
 }
 
 const short = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(Math.round(n)))
-const CURRENCY = getConfiguredCurrencySymbol()
+const CURRENCY = '$'
 const money = (n: number, d = n < 100 ? 2 : 0) => formatMoney(n, CURRENCY, d)
 
 function Arches({ w, h, data }: { w: number; h: number; data: { label: string; v: number }[] }) {
@@ -52,35 +85,119 @@ function Arches({ w, h, data }: { w: number; h: number; data: { label: string; v
   </svg>
 }
 
+function showAccounts(status: 'error' | 'rate_limited') {
+  // AccountsView reads the saved filter only once at mount. Restore it in theme.js after mount.
+  const key = 'account-filter-values'
+  try {
+    const value = JSON.stringify({ platform: '', status })
+    sessionStorage.setItem('ot_account_link', JSON.stringify({ prior: localStorage.getItem(key), value }))
+    localStorage.setItem(key, value)
+    window.dispatchEvent(new Event('ot-accounts'))
+  } catch { /* A browser blocking storage can still navigate to the list. */ }
+  go('/admin/accounts')
+}
+
+function Laurel() {
+  return <svg className="laurel" viewBox="0 0 64 28" role="img" aria-label={L('花费第一', 'Top spender')}>
+    {[false, true].map(mirror => <g key={String(mirror)} transform={mirror ? 'translate(64 0) scale(-1 1)' : undefined} stroke="#a86513" strokeWidth="1.2" fill="#ffcf4a">
+      <path d="M32 24 Q16 26 6 8 M8 12 Q0 10 2 2 Q10 4 8 12 M15 19 Q4 20 3 13 Q11 12 15 19 M16 19 Q8 13 13 6 Q20 10 16 19 M25 23 Q14 29 10 22 Q16 19 25 23 M25 22 Q16 17 20 11 Q28 13 25 22" />
+    </g>)}<path fill="#ffe171" stroke="#a86513" d="m32 14 5 7-5 6-5-6Z" />
+  </svg>
+}
+
+function Ranking({ models }: { models: Snapshot['models'] }) {
+  const fam = families(models), five = fam.slice(0, 5), rest = fam.slice(5).reduce((a, x) => a + x.cost, 0)
+  return <Card className="ranking pane">
+    <div className="flex flex-wrap items-baseline justify-between gap-2"><h2>{L('谁花得最多', 'Top spenders')}</h2>{rest > 0 && <span className="text-sm text-mid">{L('其余 ', 'Others ')}{money(rest)}</span>}</div>
+    {five.length ? <ol className="columns" style={{ '--count': Math.max(3, five.length) } as CSSProperties}>
+      {five.map((x, i) => <li key={x.k} style={{ '--share': x.cost / five[0].cost } as CSSProperties}>
+        <div className="mascot">{x.k && <img src={img('s_' + x.k)} alt="" />}{i === 0 && <Laurel />}</div>
+        <div className="pillar"><div className="cap" /><div className="shaft" /><div className="cap" /></div>
+        <b>{nm(x.n)}</b><span title={money(x.cost, 2)}>{money(x.cost)}</span>
+      </li>)}
+    </ol> : <div className="grid flex-1 place-items-center py-6 text-center"><img src={img('s_clnap')} alt="" className="h-[96px] w-auto" /><p>{L('这个时段暂无消费', 'No spend in this range yet.')}</p></div>}
+  </Card>
+}
+
+function Health({ stats: st }: { stats: Snapshot['stats'] }) {
+  const statuses = [
+    { status: 'error', n: st.error_accounts, pic: 's_dsdown', label: L('个账号异常', 'accounts failing'), action: L('处理', 'Fix') },
+    { status: 'rate_limited', n: st.ratelimit_accounts, pic: 's_clnap', label: L('个账号限流中', 'accounts rate limited'), action: L('查看', 'View') },
+  ] as const
+  const alerts = statuses.filter(a => a.n > 0)
+  return <>
+    {!!alerts.length && <div className="issues">{alerts.map(({ status, n, pic, label, action }) =>
+      <Card key={status} className="issue"><img src={img(pic)} alt="" /><strong>{n} {label}</strong><Candy onClick={() => showAccounts(status)}>{action}</Candy></Card>
+    )}</div>}
+    <Card className="health">
+      <div className="status-line"><strong>{L('账号健康', 'Accounts')}</strong>
+        <span>{L('正常', 'Normal')} <b>{count(st.normal_accounts)} / {count(st.total_accounts)}</b></span>
+        <span>{L('异常', 'Errors')} <b>{count(st.error_accounts)}</b></span><span>{L('限流', 'Limited')} <b>{count(st.ratelimit_accounts)}</b></span>
+        {!!st.overload_accounts && <span>{L('过载', 'Overloaded')} <b>{st.overload_accounts}</b></span>}
+      </div>
+      <div className="status-line"><strong>{L('近 5 分钟均值', '5 min average')}</strong><span>RPM <b>{count(st.rpm)}</b></span><span>TPM <b>{count(st.tpm)}</b></span></div>
+    </Card>
+  </>
+}
+const count = (value?: number) => Number.isFinite(value) ? value!.toLocaleString('en-US') : '—'
+
 function Dash({ first }: { first: Snapshot }) {
-  const m = useMob(), [r, setR] = useState<Range>('d'), [all, setAll] = useState<Partial<Record<Range, Snapshot>>>({ d: first })
+  const m = useMob(), { still, button } = useStill()
+  const [r, setR] = useState<Range>('d'), [attempt, retry] = useState(0)
+  const [current, setCurrent] = useState({ range: 'd' as Range, data: first })
+  const [failed, setFailed] = useState(false)
+  const [previous, setPrevious] = useState<{ day: string; value: number | null }>()
+  const day = current.data.day
   useEffect(() => {
     let live = true
-    const load = () => snapshot(r).then((s) => { if (live) setAll((o) => ({ ...o, [r]: s })) }).catch(() => {})
-    if (!all[r]) load()
-    const t = setInterval(() => { if (!document.hidden) load() }, 60_000)
+    previousCost(day).then(value => { if (live) setPrevious({ day, value }) }).catch(() => {})
+    return () => { live = false }
+  }, [day])
+  useEffect(() => {
+    let live = true, loading = false
+    const load = async () => {
+      if (loading) return
+      loading = true
+      try {
+        const data = await snapshot(r)
+        if (live) { setCurrent({ range: r, data }); setFailed(false) }
+      } catch { if (live) setFailed(true) } finally { loading = false }
+    }
+    if (r !== current.range || attempt > 0 || current.data !== first) void load()
+    const t = setInterval(() => { if (!document.hidden) void load() }, 60_000)
     return () => { live = false; clearInterval(t) }
-  }, [r]) // eslint-disable-line
-  const s = all[r], st = (all[r] ?? first).stats!, today = r === 'd'
-  const sum = (k: 'actual_cost' | 'cost' | 'requests' | 'total_tokens') => (s?.trend ?? []).reduce((a, t) => a + (t[k] || 0), 0)
+  }, [r, attempt])
+  const s = current.range === r ? current.data : null, st = current.data.stats, today = r === 'd'
+  const sum = (k: 'actual_cost' | 'cost' | 'requests' | 'total_tokens') => (s?.trend ?? []).reduce((a, t) => a + t[k], 0)
   const cost = today ? st.today_actual_cost : sum('actual_cost'), list = today ? st.today_cost : sum('cost')
   const req = today ? st.today_requests : sum('requests'), tok = today ? st.today_tokens : sum('total_tokens')
-  const fam = families(s?.models ?? []), five = fam.slice(0, 5), rest = fam.slice(5).reduce((a, x) => a + x.cost, 0), mx = Math.max(...five.map((x) => x.cost), 1e-9)
-  const facts: [string, string][] = [[L('请求', 'Requests'), req.toLocaleString('en-US')], ['Token', short(tok)], today ? [L('平均响应', 'Avg response'), `${(st.average_duration_ms / 1000).toFixed(2)}s`] : [L('日均花费', 'Per day'), money(cost / (r === 'w' ? 7 : 30), 2)]]
-  const alerts = [[st.error_accounts, 's_dsdown', L('个账号出错', 'accounts failing'), L('她饿趴了，去看看原因', 'Out of fuel. See why.')], [st.ratelimit_accounts, 's_clnap', L('个账号限流中', 'accounts rate limited'), L('先睡一会儿，到点自动恢复', 'Napping until the limit resets.')]].filter((x) => (x[0] as number) > 0) as [number, string, string, string][]
-  const crew = m ? ['claude', 'gpt', 'ds', 'qwen', 'gemini'] : FAMILY.map((x) => x[0])
-  return <div className="mb-6" data-loading={!s || undefined}>
-    <div className="relative h-[262px] md:h-[212px]"><Card className="absolute! inset-x-0 bottom-0 h-full p-5 md:h-[184px] md:px-8 md:py-6">
-      <GlassTabs className="tabs" aria-label={L('时间范围', 'Range')} size="md" highlightClassName="bg-candy" value={r} onValueChange={setR} options={[{ value: 'd', label: L('今天', 'Today') }, { value: 'w', label: L('7 天', '7 days') }, { value: 'm', label: L('30 天', '30 days') }]} />
-       <p className="mt-1 text-[44px] leading-[1.2] font-bold tracking-[-.035em] md:text-[52px]" aria-live="polite">{s ? <>{CURRENCY}<GlassCounter value={cost} locales="en-US" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} /></> : '…'}</p>
-       <p className="text-[15px] text-mid">{L('花费，标准价 ', 'Spent. List price ')}{s ? money(list, 2) : '…'}</p></Card>
-      <div aria-hidden className="pointer-events-none absolute right-2 bottom-1 flex items-end md:right-6 md:bottom-2">{crew.map((k, i) => <img key={k} src={img(`s_${k}`)} alt="" className="bob -ml-7 h-[min(104px,26vw)] w-auto max-w-none md:-ml-[3.3vw] md:h-[min(172px,9.6vw)] min-[1800px]:-ml-14" style={{ animationDelay: `${-i * 1.1}s` }} />)}</div></div>
-    <div className="mt-3 grid gap-3 md:mt-4 md:gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-      <Card className="p-5 md:p-6"><div className="mb-4 flex justify-between md:justify-start md:gap-11">{facts.map(([a, b]) => <div key={a}><p className="text-[14px] text-mid">{a}</p><p className="text-[21px] leading-tight font-semibold tracking-[-.02em] md:text-[27px]">{s ? b : '…'}</p></div>)}</div><Arches w={m ? 322 : 640} h={m ? 150 : 236} data={slots(r, s?.trend ?? [])} /></Card>
-       <Card className="flex flex-col p-5 md:p-6"><div className="flex items-baseline justify-between gap-3"><h2 className="text-[17px] font-semibold">{L('谁花得最多', 'Top spenders')}</h2>{rest > 0 && <span className="text-[14px] text-mid">{L('其余 ', 'Others ')}{money(rest)}</span>}</div>
-         {five.length ? <div className="mt-auto grid min-h-[292px] items-end pt-2" style={{ gridTemplateColumns: `repeat(${Math.max(3, five.length)}, minmax(0, 1fr))` }}>{five.map((x) => <div key={x.k} className="mx-auto w-full max-w-[96px] min-w-0 text-center">{x.k && <div className="relative z-1 -mb-5 flex justify-center md:-mb-6"><img src={img(`s_${x.k}`)} alt="" className="h-[88px] w-auto max-w-none shrink-0 md:h-[106px]" /></div>}<div className="cap mx-1" /><div className="shaft mx-2.5" style={{ height: x.cost / mx * 128 }} /><div className="cap mx-1.5" /><p className="mt-2 text-[13px] leading-tight font-semibold md:text-[14px]">{nm(x.n)}<br /><span className="font-normal text-mid">{money(x.cost)}</span></p></div>)}</div>
-          : <div className="grid flex-1 place-items-center py-6 text-center"><div><img src={img('s_clnap')} alt="" className="mx-auto h-[96px] w-auto" /><p className="mt-3 text-[15px] text-mid">{s ? L('还没有人出发，来第一个请求就有了', 'No requests in this range yet.') : L('正在数金币…', 'Counting coins…')}</p></div></div>}</Card></div>
-    {alerts.length > 0 && <div className={`mt-3 grid gap-3 md:mt-4 md:gap-4 ${alerts.length > 1 ? 'md:grid-cols-2' : ''}`}>{alerts.map(([n, pic, t, d]) => <Card key={pic} className="flex h-[92px] items-center gap-3.5 px-4 md:px-5"><img src={img(pic)} alt="" className="h-[58px] w-auto md:h-[72px]" /><div className="min-w-0 flex-1"><p className="text-[16px] font-semibold">{n} {t}</p><p className="text-[14px] text-mid">{d}</p></div><Candy onClick={() => go('/admin/accounts')}>{pic === 's_clnap' ? L('查看', 'View') : L('处理', 'Fix')}</Candy></Card>)}</div>}
+  const base = previous?.day === day ? previous.value : null
+  const change = today && base && base > 0 ? (cost / base - 1) * 100 : null
+  const facts = [[L('请求', 'Requests'), count(req)], ['Token', short(tok)], today ? [L('平均响应', 'Avg response'), Number.isFinite(st.average_duration_ms) ? (st.average_duration_ms / 1000).toFixed(2) + 's' : '—'] : [L('日均花费', 'Per day'), money(cost / (r === 'w' ? 7 : 30), 2)]]
+  const stamp = current.data.updated.toLocaleString(zh() ? 'zh-CN' : 'en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return <div className="overview">
+    <Card className="summary pane">
+      <div className="summary-top">
+        <GlassTabs className="tabs" aria-label={L('时间范围', 'Range')} size={m ? 'sm' : 'md'} highlightClassName="bg-candy" value={r} onValueChange={value => { if (value !== r) { setFailed(false); setR(value) } }} options={[{ value: 'd', label: L('今天', 'Today') }, { value: 'w', label: L('7 天', '7 days') }, { value: 'm', label: L('30 天', '30 days') }]} />
+        <div className="freshness">{st.stats_stale && <strong>{L('数据延迟', 'Stale data')}</strong>}<span>{L('更新于 ', 'Updated ')}{stamp}</span>{button}</div>
+      </div>
+      {failed && <div role="alert" className="retry"><span>{L('刷新失败', 'Refresh failed')}{s && L('，保留上次数据', '. Showing previous data.')}</span><button type="button" onClick={() => { setFailed(false); retry(n => n + 1) }}>{L('重试', 'Retry')}</button></div>}
+      <div className="spending">
+        <div className="figures" aria-live="polite">{s ? <>
+          <p className="amount">{still || money(cost, 2).length > 12 ? money(cost, 2) : <>{CURRENCY}<GlassCounter value={cost} locales="en-US" format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }} /></>}</p>
+          <p>{L('实际花费 · 标准价 ', 'Spend · List ')}{money(list, 2)}</p>
+          {change !== null && <p className="change">{L('较昨日全天 ', 'vs. yesterday (full day) ')}<b>{change > 0 ? '+' : ''}{change.toFixed(1)}%</b></p>}
+        </> : !failed && <p role="status">{L('加载中…', 'Loading…')}</p>}</div>
+        <div aria-hidden className="company">{FAMILY.map(([id], i) => <img key={id} src={img('s_' + id)} alt="" className="bob" style={{ animationDelay: -i * 1.1 + 's' }} />)}</div>
+      </div>
+    </Card>
+    <Health stats={st} />
+    {s && <div className="insights">
+      <Card className="pane trend"><div className="facts">{facts.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+        <h2>{L('Token 用量', 'Token usage')}</h2><Arches w={m ? 322 : 580} h={m ? 150 : 205} data={slots(r, s.trend)} />
+      </Card>
+      <Ranking models={s.models} />
+    </div>}
   </div>
 }
 

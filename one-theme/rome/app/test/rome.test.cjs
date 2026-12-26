@@ -137,3 +137,21 @@ test('pausing character animation persists across page loads',async t=>{
   assert.equal(await page.locator('.bob').first().evaluate(el=>getComputedStyle(el).animationName),'none')
   assert.equal(await page.locator('.petal').count(),0)
 })
+
+test('collapsing the desktop sidebar immediately releases page width on mobile', async t => {
+  const page=await open(t,'/admin/accounts','<div>账号管理</div>')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.setViewportSize({width:1280,height:800})
+  await page.addStyleTag({content:'.transition-all{transition:all 300ms}@media(min-width:1024px){.transition-all{margin-left:256px}}'})
+  await page.evaluate(()=>{
+    const main=document.querySelector('main'), shell=document.createElement('div')
+    shell.className='relative min-h-screen transition-all duration-300'
+    main.replaceWith(shell)
+    shell.appendChild(main)
+    shell.getBoundingClientRect()
+  })
+  await page.setViewportSize({width:320,height:568})
+  const duration=await page.locator('main').evaluate(el=>getComputedStyle(el.parentElement).transitionDuration)
+  assert.equal(duration,'0s')
+  assert.equal(await page.locator('main').evaluate(el=>el.getBoundingClientRect().width),320)
+})

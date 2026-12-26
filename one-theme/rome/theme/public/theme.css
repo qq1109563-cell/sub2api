@@ -65,6 +65,11 @@ body :is(h1, h2, h3, h4) { color: var(--ink); letter-spacing: -.02em; }
 :focus-visible { outline: 2px solid var(--main-ink); outline-offset: 2px; }
 body .bg-mesh-gradient { display: none !important; }
 body #app div.min-h-screen:not(#ot) { background: transparent !important; }
+/* Drop the desktop sidebar margin immediately when switching to a narrow viewport. */
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  #app .relative.min-h-screen.transition-all.duration-300:has(> main) { transition: none !important; }
+}
+.ot-still #app .relative.min-h-screen.transition-all.duration-300:has(> main) { transition: none !important; }
 body [class*="uppercase"] { text-transform: none; letter-spacing: 0; }
 body .navigation-progress-bar:not(#ot) { background: var(--ink) !important; }
 /* logo 是黑色的，深色下反白 */

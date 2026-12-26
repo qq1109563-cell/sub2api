@@ -7,6 +7,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 THEME = Path(__file__).resolve().parents[2] / 'theme'
 spec = importlib.util.spec_from_file_location('rome_update', THEME.parents[1] / 'scripts/one-theme-rome.py')
@@ -90,6 +91,22 @@ class UpdateTests(unittest.TestCase):
             self.deploy()
         self.assertEqual((self.live / 'palette.css').read_bytes(), b'new local palette')
         self.assertEqual((self.live / 'theme.js').read_bytes(), b'old')
+
+    def test_github_download_recovers_without_appending_failed_bytes(self):
+        import subprocess
+        failure = subprocess.CalledProcessError(22, 'curl', output=b'partial bytes')
+        with patch.object(subprocess, 'check_output', side_effect=[failure, b'complete']) as call, patch('time.sleep'):
+            self.assertEqual(update.download('https://raw.githubusercontent.com/test'), b'complete')
+            self.assertEqual(call.call_count, 2)
+
+    def test_github_retries_are_bounded_and_local_probe_fails_fast(self):
+        import subprocess
+        failure = subprocess.CalledProcessError(22, 'curl')
+        for url, expected in [('https://api.github.com/test', 3), ('https://site.example/home', 1)]:
+            with patch.object(subprocess, 'check_output', side_effect=failure) as call, patch('time.sleep'):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    update.download(url)
+                self.assertEqual(call.call_count, expected)
 
     def test_check_only_never_publishes(self):
         update.install(self.root, self.manifest, self.fetch, lambda: self.fail('unexpected probe'),

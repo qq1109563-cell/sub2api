@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path('/opt/one-theme')
@@ -22,11 +23,21 @@ MAX_ASSET = 8 * 1024 * 1024
 
 def download(url, *args, limit=MAX_ASSET):
     # No redirects, proxy credentials, user curl config or URLs supplied by a manifest.
-    return subprocess.check_output([
+    command = [
         '/usr/bin/curl', '-qfsS', '--proto', '=https', '--noproxy', '*',
         '--connect-timeout', '6', '--max-time', '20', '--max-filesize', str(limit),
         *args, url,
-    ], timeout=25)
+    ]
+    github = url.startswith(('https://api.github.com/', 'https://raw.githubusercontent.com/'))
+    attempts = 3 if github else 1
+    for attempt in range(attempts):
+        try:
+            # Start a fresh process so a partial response cannot be mixed with the retry.
+            return subprocess.check_output(command, timeout=25)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            if attempt + 1 == attempts:
+                raise
+            time.sleep(2 ** (attempt + 1))
 
 
 def digest(data):
